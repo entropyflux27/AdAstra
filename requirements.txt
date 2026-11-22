@@ -1,0 +1,4 @@
+wordfreq
+requests
+pandas
+openai
