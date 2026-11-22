@@ -86,6 +86,11 @@
 
         <aside class="jump-panel panel">
           <div class="panel-topline"><span>WARP DRIVE</span><span class="drive-status"><i></i> STANDBY</span></div>
+          <div class="timer-hud" id="timer-hud">
+            <div class="timer-heading"><span>TIME TO TRANSMIT</span><span id="tab-switch-count">0 TAB SWITCHES</span></div>
+            <div class="timer-reading"><strong id="timer-value">45</strong><small>SEC</small><span id="timer-status">CLOCK STARTS ON LAUNCH</span></div>
+            <div class="timer-track"><span id="timer-fill"></span></div>
+          </div>
           <label class="eyebrow word-label" for="word-input">TRANSMIT A WORD</label>
           <div class="input-wrap" id="input-wrap">
             <span class="input-prefix" aria-hidden="true">&gt;</span>
@@ -112,8 +117,19 @@
         <div class="modal-orbit" aria-hidden="true"><i></i><i></i><i></i><b>A</b></div>
         <p class="eyebrow modal-eyebrow"><span class="live-dot"></span> SIGNAL ACQUIRED / PILOT</p>
         <h2 id="start-title">The galaxy<br>is <em>unfinished.</em></h2>
-        <p class="modal-copy">Seven words. Seven jumps. Connect the right letters and leave your mark among the stars.</p>
-        <div class="start-brief"><span>FIRST LETTER</span><strong id="start-letter">—</strong><span>SECTOR ONE</span><b>SPACE OBJECT</b></div>
+        <p class="modal-copy">Seven words. Seven jumps. Choose your sectors and clock, then connect the right letters to chart the stars.</p>
+        <div class="start-brief"><span>FIRST LETTER</span><strong id="start-letter">—</strong><span>SECTOR ONE</span><b id="start-category">SPACE OBJECT</b></div>
+        <section class="mission-setup" aria-label="Mission settings">
+          <div class="setup-heading"><span>SECTORS IN ROTATION</span><span id="category-selection-note">9 SELECTED</span></div>
+          <div class="category-picker" id="category-picker"></div>
+          <div class="setup-heading timer-choice-heading"><span>TIME LIMIT / EACH TURN</span><span>YOUR PACE</span></div>
+          <div class="timer-choices" role="group" aria-label="Choose a time limit per turn">
+            <button type="button" class="timer-choice" data-time-choice="30" aria-pressed="false">30 SEC</button>
+            <button type="button" class="timer-choice" data-time-choice="45" aria-pressed="true">45 SEC</button>
+            <button type="button" class="timer-choice" data-time-choice="60" aria-pressed="false">60 SEC</button>
+          </div>
+          <p class="setup-feedback" id="setup-feedback" aria-live="polite">Switching tabs pauses the clock and records the switch.</p>
+        </section>
         <button id="start-button" class="primary-button modal-cta" type="button"><span>BEGIN YOUR VOYAGE</span><span class="button-arrow">→</span></button>
         <button id="start-help" class="text-button" type="button">HOW TO PLAY <span>↗</span></button>
         <div class="modal-bottom"><span>7 JUMPS</span><span>·</span><span>ONE CONSTELLATION</span><span>·</span><span>YOUR WORDS</span></div>
@@ -123,12 +139,13 @@
     <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
       <div class="modal-card help-card">
         <button class="modal-close" type="button" data-close="help-modal" aria-label="Close instructions">×</button>
-        <p class="eyebrow modal-eyebrow">FLIGHT MANUAL / 01—03</p>
+        <p class="eyebrow modal-eyebrow">FLIGHT MANUAL / 01—04</p>
         <h2 id="help-title">Chart your<br><em>own course.</em></h2>
         <div class="help-steps">
           <div><span class="step-number">01</span><p><b>Find your word.</b> Each sector gives you a category. Start with the glowing letter, use a real English word with at least three letters, and don't repeat a word.</p></div>
           <div><span class="step-number">02</span><p><b>Charge the lane.</b> Longer words and rare letters stretch your range. The next word begins with the last letter of this one.</p></div>
           <div><span class="step-number">03</span><p><b>Choose a star.</b> Click any star inside the cyan range ring, then warp. Gold beacons are worth more. Make seven jumps to complete your constellation.</p></div>
+          <div><span class="step-number">04</span><p><b>Beat the clock.</b> Each turn has a countdown. Switching tabs pauses the timer and increments your tab-switch count.</p></div>
         </div>
         <p class="help-note">Words are checked against a built-in English lexicon with a permissive fallback for less common words. Category answers use your best judgment.</p>
         <button class="primary-button modal-cta" type="button" data-close="help-modal"><span>GOT IT, PILOT</span><span class="button-arrow">→</span></button>
@@ -147,6 +164,7 @@
           <div><span>RARE CELLS</span><b id="result-rares">00</b></div>
           <div><span>BEACONS FOUND</span><b id="result-beacons">00</b></div>
           <div><span>DAY STREAK</span><b id="result-streak">0 DAYS</b></div>
+          <div><span>TAB SWITCHES</span><b id="result-tabs">0</b></div>
           <div><span>WORDS</span><b id="result-chain">—</b></div>
         </div>
         <button id="share-button" class="primary-button modal-cta" type="button"><span>✦ &nbsp; COPY SHAREABLE RESULT</span><span class="button-arrow">↗</span></button>

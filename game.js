@@ -12,10 +12,15 @@
     { name: "Element / material", hint: "What the universe is made of.", words: "air,alabaster,aluminum,amber,amethyst,ash,brass,bronze,carbon,ceramic,chalk,chrome,clay,coal,cobalt,copper,crystal,diamond,earth,emerald,energy,fabric,flint,foam,glass,gold,granite,graphite,gravel,helium,ice,iron,jade,lead,leather,marble,mercury,mica,milk,mist,neon,nickel,nylon,obsidian,oil,oxygen,paper,pearl,plasma,plastic,platinum,quartz,quicksilver,resin,rubber,ruby,salt,sand,sapphire,satin,silk,silver,smoke,soil,steel,stone,sulfur,tin,titanium,velvet,water,wax,wood,wool,zinc,zircon,alloy,basalt,brine,cement,concrete,coral,diamond,dust,granite,lava,limestone,magnesium,magnetite,opal,pewter,sapphire,slate,soap,steam,straw" },
     { name: "Emotion", hint: "A feeling with its own gravity.", words: "admiration,affection,agony,amazement,anger,anguish,annoyance,anticipation,anxiety,awe,bliss,boredom,calm,cheer,comfort,compassion,confidence,confusion,contentment,courage,curiosity,delight,despair,disgust,doubt,dread,ecstasy,embarrassment,empathy,envy,euphoria,excitement,fear,frustration,gratitude,grief,guilt,happiness,hope,humility,hurt,impatience,insecurity,irritation,jealousy,joy,kindness,loneliness,love,melancholy,mercy,mirth,nostalgia,optimism,panic,passion,peace,pity,pride,rage,relief,remorse,respect,sadness,satisfaction,shame,shock,sorrow,surprise,sympathy,tenderness,terror,trust,unease,vanity,warmth,wonder,yearning,zest" },
     { name: "Mythology", hint: "Legends from worlds beyond.", words: "achilles,adonis,aphrodite,apollo,ares,artemis,athena,atlas,cerberus,centaur,chimera,cronus,cyclops,demeter,dionysus,dragon,echo,eros,fairy,fenrir,freya,ganesha,griffin, hades,hecate,hera,hercules,hermes,horus,hydra,icarus,isis,juno,jupiter,kraken,krishna,loki,medusa,mermaid,minerva,minotaur,morpheus,muse,narcissus,neptune,nymph,odin,ogre,olympus,osiris,pegasus,persephone,phoenix,poseidon,poseidon,ra,selene,sphinx,thor,triton,unicorn,uranus,venus,vulcan,zeus,witch,wyvern,yeti,zephyr,avalon,elf,faun,gnome,gremlin,leprechaun,naiad,oracle,orc,pan,phoebe,quetzalcoatl,satyr,siren,spirit,titan,valkyrie,werewolf" },
-    { name: "Food / drink", hint: "A little fuel for the long voyage.", words: "acai,almond,apple,apricot,artichoke,avocado,bacon,bagel,banana,barley,basil,bean,beef,beer,beet,biscuit,blueberry,bread,broccoli,broth,butter,cabbage,cake,candy,carrot,cashew,celery,cheese,cherry,chicken,chili,chocolate,cinnamon,coconut,coffee,cookie,corn,crab,cream,cucumber,curry,date,donut,duck,dumpling,egg,fig,fish,flour,garlic,ginger,grape,grapefruit,guava,honey,icecream,jam,juice,kale,kebab,kiwi,lemon,lentil,lettuce,lime,lobster,mango,maple,melon,milk,mint,muffin,mushroom,noodle,oat,olive,onion,orange,oyster,pancake,pasta,peach,peanut,pear,pepper,pickle,pie,pineapple,pizza,plum,pomegranate,popcorn,potato,pumpkin,quinoa,radish,raisin,raspberry,rice,salad,salsa,salmon,salt,sandwich,sardine,sausage,soup,spinach,squash,stew,strawberry,sugar,sushi,tea,toast,tomato,truffle,tuna,vanilla,waffle,walnut,watermelon,wine,yam,yogurt,zucchini" }
+    { name: "Food / drink", hint: "A little fuel for the long voyage.", words: "acai,almond,apple,apricot,artichoke,avocado,bacon,bagel,banana,barley,basil,bean,beef,beer,beet,biscuit,blueberry,bread,broccoli,broth,butter,cabbage,cake,candy,carrot,cashew,celery,cheese,cherry,chicken,chili,chocolate,cinnamon,coconut,coffee,cookie,corn,crab,cream,cucumber,curry,date,donut,duck,dumpling,egg,fig,fish,flour,garlic,ginger,grape,grapefruit,guava,honey,icecream,jam,juice,kale,kebab,kiwi,lemon,lentil,lettuce,lime,lobster,mango,maple,melon,milk,mint,muffin,mushroom,noodle,oat,olive,onion,orange,oyster,pancake,pasta,peach,peanut,pear,pepper,pickle,pie,pineapple,pizza,plum,pomegranate,popcorn,potato,pumpkin,quinoa,radish,raisin,raspberry,rice,salad,salsa,salmon,salt,sandwich,sardine,sausage,soup,spinach,squash,stew,strawberry,sugar,sushi,tea,toast,tomato,truffle,tuna,vanilla,waffle,walnut,watermelon,wine,yam,yogurt,zucchini" },
+    { name: "Geography", hint: "Landmarks, landscapes, and places on Earth.", words: "africa,alaska,albania,algeria,amazon,america,andes,angola,antarctica,argentina,arizona,asia,atlantic,australia,austria,bahamas,bali,bangladesh,barcelona,beach,berlin,bhutan,bolivia,border,boston,brazil,brooklyn,brunei,brussels,bulgaria,cairo,california,canada,canal,canyon,capital,caribbean,carpathians,casablanca,caspian,cave,central,channel,chile,china,city,cliff,colombia,colorado,continent,copenhagen,country,cove,cuba,cyprus,damascus,delta,denmark,desert,detroit,dhaka,divide,dubai,dublin,dunes,ecuador,egypt,england,estonia,ethiopia,europe,everest,fiji,finland,florida,forest,france,frankfurt,gabon,galway,georgia,germany,glacier,glendale,gobi,grandcanyon,greece,greenland,guatemala,guinea,gulf,guyana,hamburg,hanoi,harbor,havana,helsinki,himalaya,holland,honduras,hongkong,horizon,hudson,hungary,iceland,india,indonesia,indus,iran,iraq,ireland,island,israel,istanbul,italy,jakarta,jamaica,japan,jerusalem,jordan,kabul,kansas,kathmandu,kenya,khartoum,kilimanjaro,kingston,korea,kuala,labrador,lake,landmark,laos,latvia,lebanon,liberia,libya,lima,london,louisiana,luxembourg,madrid,malawi,malaysia,maldives,mali,manila,map,marseille,mediterranean,mexico,miami,michigan,milan,minsk,mississippi,monaco,mongolia,montana,montreal,morocco,moscow,mountain,mumbai,munich,museum,nairobi,namibia,naples,nashville,nepal,netherlands,nevada,newdelhi,newyork,nicaragua,nile,norway,norwich,oasis,oakland,ocean,ohio,oman,ontario,oregon,osaka,oslo,ottawa,pacific,pakistan,panama,paraguay,paris,park,pennsylvania,peru,philippines,phoenix,poland,portugal,prague,quebec,quito,raleigh,reef,region,rhodeisland,river,rome,romania,russia,rwanda,sahara,saltlake,sanfrancisco,santiago,savanna,scotland,seattle,serbia,shore,siberia,singapore,slovakia,slovenia,somalia,southamerica,spain,springfield,steppe,stockholm,strait,sudan,sweden,switzerland,sydney,syria,taipei,tanzania,thailand,tibet,tokyo,toronto,tunisia,turkey,uganda,ukraine,valley,vancouver,venezuela,venice,vienna,vietnam,volcano,wales,waterfall,wyoming,yemen,york,yukon,zambia,zanzibar,zimbabwe" },
+    { name: "Weaponry", hint: "Legendary arms and defensive gear.", words: "arrow,arsenal,axe,bayonet,blade,blaster,bolas,bolt,bomb,bow,boomerang,bullet,cannon,carbine,catapult,chainmail,club, crossbow,dagger,dart,dirk,grenade,halberd,harpoon,javelin,katana,knife,lance,mace,machete,maul,mine,missile,mortar,musket,pike,pistol,quarterstaff,quiver,rapier,rifle,rocket,saber,sabre,scimitar,shield,shotgun,sling,spear,staff,stiletto,sword,tank,torpedo,trident,wand,warhammer,whip"}
   ];
-  CATEGORIES[0].words += ",wormhole";
+  CATEGORIES[0].words += ",wormhole,xray,xrayburst,xraystar,yellowdwarf,yellowgiant,youngstar,zodiac,zodiacal";
   CATEGORIES[6].words += ",eclair,edamame,eel,eggplant,elderberry,endive,enchilada,empanada,espresso,escargot";
+  CATEGORIES[1].words += ",xenopus,xerus";
+  CATEGORIES[7].words += ",xalapa,xian";
+  CATEGORIES[8].words += ",epee,estoc,naginata,onager,uzi,voulge,xiphos,yari,zweihander";
 
   const KNOWN_WORDS = new Set(CATEGORIES.flatMap(category => category.words.split(",").map(word => word.trim().toLowerCase()).filter(Boolean)));
   const STAR_TYPES = [
@@ -37,7 +42,9 @@
     letterCount: $("letter-count"), rareCount: $("rare-count"), yield: $("yield-value"), turn: $("turn-number"),
     orbitTurn: $("orbit-turn"), progress: $("progress-fill"), score: $("score-value"), chain: $("chain-list"),
     status: $("system-status"), coords: $("coordinates"), mapState: $("map-state"), destination: $("destination-status"),
-    starCount: $("star-count"), seed: $("seed-display"), mapToast: $("map-toast"), soundToggle: $("sound-toggle")
+    starCount: $("star-count"), seed: $("seed-display"), mapToast: $("map-toast"), soundToggle: $("sound-toggle"),
+    timerHud: $("timer-hud"), timerValue: $("timer-value"), timerFill: $("timer-fill"),
+    timerStatus: $("timer-status"), tabSwitchCount: $("tab-switch-count")
   };
   const ctx = ui.canvas.getContext("2d", { alpha: false });
   const state = {
@@ -46,7 +53,10 @@
     submittedWord: "", charging: false, started: false, ended: false, muted: false, audio: null,
     cameraX: 0, cameraY: 0, cameraTargetX: 0, cameraTargetY: 0, zoom: .58, zoomTarget: .58, shake: 0, lastTime: 0,
     width: 0, height: 0, dpr: 1, toastTimer: null, animatingJump: false, beam: null,
-    categoryOrder: [], chosenCategory: null, soundReady: false, profile: null, theme: "nebula", profileError: ""
+    categoryOrder: [], selectedCategories: CATEGORIES, previewOpening: null, timeLimit: 45, timerRemaining: 45,
+    timerActive: false, timerPaused: false, tabHidden: false, tabSwitches: 0,
+    lastTimerTick: 0, lastTimerDisplay: -1, timerNotice: "", timerNoticeTimer: null, timedOut: false,
+    chosenCategory: null, soundReady: false, profile: null, theme: "nebula", profileError: ""
   };
   let rngState = 1;
   let resizeObserver;
@@ -140,6 +150,138 @@
     $("profile-feedback").textContent = state.profileError || (profile
       ? `Profile saved on this device. Best streak: ${dayCountLabel(profile.bestStreak)}.`
       : "No network or password required. Save the code if you want to keep a note of it.");
+  }
+
+  function readPreferences() {
+    try {
+      const saved = localStorage.getItem("astralchain.preferences.v1");
+      if (saved) {
+        const preferences = JSON.parse(saved);
+        if (Array.isArray(preferences.categories)) {
+          state.selectedCategories = CATEGORIES.filter(category => preferences.categories.includes(category.name));
+        }
+        if ([30, 45, 60].includes(Number(preferences.timeLimit))) state.timeLimit = Number(preferences.timeLimit);
+      }
+    } catch (error) {
+      $("setup-feedback").textContent = "Could not read mission settings. Defaults are ready.";
+    }
+
+    const picker = $("category-picker");
+    picker.replaceChildren();
+    CATEGORIES.forEach(category => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "category-choice";
+      button.dataset.categoryName = category.name;
+      button.textContent = category.name;
+      button.addEventListener("click", () => {
+        const selected = state.selectedCategories.includes(category);
+        state.selectedCategories = selected
+          ? state.selectedCategories.filter(item => item !== category)
+          : [...state.selectedCategories, category];
+        updateSetupOptions(true);
+        savePreferences();
+      });
+      picker.append(button);
+    });
+    document.querySelectorAll("[data-time-choice]").forEach(button => {
+      button.addEventListener("click", () => {
+        state.timeLimit = Number(button.dataset.timeChoice);
+        updateSetupOptions();
+        savePreferences();
+      });
+    });
+    updateSetupOptions(true);
+  }
+
+  function updateSetupOptions(refreshOpening = false) {
+    document.querySelectorAll("[data-category-name]").forEach(button => {
+      button.setAttribute("aria-pressed", String(
+        state.selectedCategories.some(category => category.name === button.dataset.categoryName)
+      ));
+    });
+    document.querySelectorAll("[data-time-choice]").forEach(button => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.timeChoice) === state.timeLimit));
+    });
+    $("category-selection-note").textContent = `${state.selectedCategories.length} SELECTED`;
+    $("setup-feedback").textContent = state.selectedCategories.length
+      ? `${state.timeLimit} seconds each turn. Switching tabs pauses the clock and records the switch.`
+      : "Choose at least one sector to begin.";
+    $("start-button").disabled = state.selectedCategories.length === 0;
+    ui.timerValue.textContent = String(state.timeLimit).padStart(2, "0");
+    ui.timerFill.style.width = "100%";
+    if (refreshOpening) refreshOpeningPreview();
+  }
+
+  function savePreferences() {
+    try {
+      localStorage.setItem("astralchain.preferences.v1", JSON.stringify({
+        categories: state.selectedCategories.map(category => category.name),
+        timeLimit: state.timeLimit
+      }));
+    } catch (error) {
+      $("setup-feedback").textContent = "Settings changed for this voyage, but browser storage is unavailable.";
+    }
+  }
+
+  function updateTimerHud() {
+    const seconds = Math.max(0, Math.ceil(state.timerRemaining));
+    if (seconds !== state.lastTimerDisplay) {
+      state.lastTimerDisplay = seconds;
+      ui.timerValue.textContent = String(seconds).padStart(2, "0");
+      ui.timerFill.style.width = `${Math.max(0, state.timerRemaining / state.timeLimit * 100)}%`;
+    }
+    ui.timerHud.classList.toggle("timer-warning", seconds <= 10 && state.timerActive);
+    ui.tabSwitchCount.textContent = `${state.tabSwitches} TAB SWITCH${state.tabSwitches === 1 ? "" : "ES"}`;
+    ui.timerStatus.textContent = state.timerPaused ? "PAUSED ON TAB SWITCH"
+      : state.timerNotice || (state.timerActive ? "CLOCK IS RUNNING"
+        : state.ended ? state.timedOut ? "TIME SIGNAL LOST" : "VOYAGE COMPLETE"
+          : state.animatingJump ? "CLOCK HELD DURING WARP"
+            : state.started ? "NEXT TURN LOADING" : "CLOCK STARTS ON LAUNCH");
+  }
+
+  function beginTurnTimer() {
+    state.timerRemaining = state.timeLimit;
+    state.lastTimerTick = performance.now();
+    state.lastTimerDisplay = -1;
+    state.timerActive = true;
+    state.timerPaused = false;
+    state.timerNotice = "";
+    updateTimerHud();
+  }
+
+  function tickTimer(time) {
+    if (!state.timerActive || state.timerPaused || !state.started || state.ended) return;
+    const elapsed = Math.max(0, (time - state.lastTimerTick) / 1000);
+    state.lastTimerTick = time;
+    state.timerRemaining = Math.max(0, state.timerRemaining - elapsed);
+    updateTimerHud();
+    if (state.timerRemaining === 0) completeVoyage(true);
+  }
+
+  function handleVisibilityChange() {
+    if (!state.started || state.ended) return;
+    if (document.hidden) {
+      if (state.tabHidden) return;
+      state.tabHidden = true;
+      state.tabSwitches++;
+      state.timerPaused = state.timerActive;
+      updateTimerHud();
+      return;
+    }
+    if (!state.tabHidden) return;
+    state.tabHidden = false;
+    if (state.timerActive) {
+      state.timerPaused = false;
+      state.lastTimerTick = performance.now();
+    }
+    state.timerNotice = "TAB SWITCH DETECTED";
+    updateTimerHud();
+    window.clearTimeout(state.timerNoticeTimer);
+    state.timerNoticeTimer = window.setTimeout(() => {
+      state.timerNotice = "";
+      updateTimerHud();
+    }, 2400);
   }
 
   function applyTheme(theme, save = true) {
@@ -250,20 +392,38 @@
     state.zoom = state.zoomTarget = .58;
   }
 
-  function chooseStart() {
-    const openingLetters = [...new Set(CATEGORIES[0].words.split(",")
+  function chooseStart(openingCategory = state.selectedCategories[Math.floor(Math.random() * state.selectedCategories.length)] || CATEGORIES[0]) {
+    const openingLetters = [...new Set(openingCategory.words.split(",")
       .map(word => word.trim().toLowerCase())
       .filter(word => /^[a-z]{3,}$/.test(word))
       .map(word => word[0]))];
-    return openingLetters[Math.floor(Math.random() * openingLetters.length)];
+    return { letter: openingLetters[Math.floor(Math.random() * openingLetters.length)], category: openingCategory };
+  }
+
+  function refreshOpeningPreview() {
+    if (!state.selectedCategories.length) {
+      state.previewOpening = null;
+      ui.startLetter.textContent = "—";
+      $("start-category").textContent = "CHOOSE A SECTOR";
+      return;
+    }
+    const category = state.selectedCategories[Math.floor(Math.random() * state.selectedCategories.length)];
+    state.previewOpening = chooseStart(category);
+    ui.startLetter.textContent = state.previewOpening.letter.toUpperCase();
+    $("start-category").textContent = category.name.toUpperCase();
   }
 
   function categoryForTurn(turn) {
-    if (turn === 0) return CATEGORIES[0];
+    if (turn === 0) return state.categoryOrder[0] || state.selectedCategories[0] || CATEGORIES[0];
     const previousLast = state.chain[turn - 1]?.word.slice(-1).toLowerCase();
-    const remainder = CATEGORIES.filter(category => category !== state.categoryOrder[turn - 1]);
-    const matching = remainder.filter(category => category.words.split(",").some(word => word.trim().toLowerCase().startsWith(previousLast)));
-    const choices = matching.length ? matching : remainder;
+    const selected = state.selectedCategories.length ? state.selectedCategories : CATEGORIES;
+    if (selected.length === 1) return selected[0];
+    const previousCategory = state.categoryOrder[turn - 1];
+    const matching = selected.filter(category =>
+      category.words.split(",").some(word => word.trim().toLowerCase().startsWith(previousLast))
+    );
+    const otherMatching = matching.filter(category => category !== previousCategory);
+    const choices = otherMatching.length ? otherMatching : matching.length ? matching : selected;
     return choices[Math.floor(Math.random() * choices.length)];
   }
 
@@ -285,14 +445,28 @@
     state.shocks = [];
     state.beam = null;
     state.animatingJump = false;
+    state.timerActive = false;
+    state.timerPaused = false;
+    state.tabHidden = false;
+    state.tabSwitches = 0;
+    state.lastTimerTick = 0;
+    state.lastTimerDisplay = -1;
+    state.timerRemaining = state.timeLimit;
+    state.timedOut = false;
+    state.timerNotice = "";
+    window.clearTimeout(state.timerNoticeTimer);
     makeStarfield();
-    ui.startLetter.textContent = chooseStart().toUpperCase();
+    const opening = state.previewOpening && state.selectedCategories.includes(state.previewOpening.category)
+      ? state.previewOpening
+      : chooseStart();
+    ui.startLetter.textContent = opening.letter.toUpperCase();
     state.requiredLetter = ui.startLetter.textContent.toLowerCase();
-    state.categoryOrder[0] = CATEGORIES[0];
+    state.categoryOrder[0] = opening.category;
     ui.letter.textContent = state.requiredLetter.toUpperCase();
     ui.letter.setAttribute("aria-label", `Required letter ${state.requiredLetter.toUpperCase()}`);
-    ui.category.textContent = CATEGORIES[0].name;
-    ui.hint.textContent = CATEGORIES[0].hint;
+    $("start-category").textContent = opening.category.name.toUpperCase();
+    ui.category.textContent = opening.category.name;
+    ui.hint.textContent = opening.category.hint;
     updateProgress();
     renderChain();
     updateInput();
@@ -306,8 +480,11 @@
     ui.resultModal.classList.add("hidden");
     ui.helpModal.classList.add("hidden");
     ui.startModal.classList.remove("hidden");
+    $("result-title").textContent = "A new shape in the dark.";
+    $("result-modal").querySelector(".modal-eyebrow").textContent = "VOYAGE COMPLETE / TRANSMISSION SAVED";
     ui.input.value = "";
     ui.canvas.setAttribute("aria-label", "Galaxy map showing 72 stars. Select a highlighted reachable star to plot a jump.");
+    updateTimerHud();
   }
 
   function resizeCanvas() {
@@ -525,6 +702,9 @@
     state.shocks.push({ x: destination.x, y: destination.y, start: performance.now(), color: destination.color, max: 42 });
     state.shake = 1;
     state.animatingJump = true;
+    state.timerActive = false;
+    state.timerPaused = false;
+    updateTimerHud();
     state.submittedWord = word;
     createWarpParticles(start, destination, destination.color);
     playWarpSound(rare, destination.beacon);
@@ -534,6 +714,7 @@
     ui.score.textContent = `${String(state.score).padStart(4, "0")} PTS`;
     ui.status.textContent = "HYPER-LANE ACTIVE";
     ui.input.disabled = true;
+    ui.jumpButton.disabled = true;
     ui.jumpButton.disabled = true;
     ui.mapState.textContent = "WARPING TO DESTINATION";
     ui.destination.textContent = `${word.toUpperCase()} → ${destination.type.toUpperCase()}`;
@@ -563,6 +744,7 @@
         updateProgress();
         updateInput();
         ui.mapState.textContent = "AWAITING TRANSMISSION";
+        beginTurnTimer();
       }
     }, duration);
   }
@@ -597,11 +779,13 @@
     window.setTimeout(() => popup.remove(), 1200);
   }
 
-  function completeVoyage() {
+  function completeVoyage(timedOut = false) {
     state.ended = true;
-    ui.status.textContent = "VOYAGE COMPLETE";
-    ui.mapState.textContent = "CONSTELLATION CHARTED";
-    ui.destination.textContent = "VOYAGE COMPLETE / SIGNAL SAVED";
+    state.timedOut = timedOut;
+    state.timerActive = false;
+    ui.status.textContent = timedOut ? "TIME SIGNAL LOST" : "VOYAGE COMPLETE";
+    ui.mapState.textContent = timedOut ? "TRANSMISSION WINDOW CLOSED" : "CONSTELLATION CHARTED";
+    ui.destination.textContent = timedOut ? "TIME LIMIT REACHED / VOYAGE ENDED" : "VOYAGE COMPLETE / SIGNAL SAVED";
     ui.input.disabled = true;
     const rank = state.score >= 1450 ? "Galactic Architect"
       : state.score >= 1050 ? "Nebula Navigator"
@@ -613,8 +797,13 @@
     $("result-words").textContent = String(state.chain.length).padStart(2, "0");
     $("result-rares").textContent = String(state.chain.reduce((sum, entry) => sum + entry.rare, 0)).padStart(2, "0");
     $("result-beacons").textContent = String(state.chain.filter(entry => entry.multiplier > 1).length).padStart(2, "0");
+    $("result-tabs").textContent = String(state.tabSwitches);
     $("result-chain").textContent = state.chain.map(entry => entry.word.toUpperCase()).join(" → ");
-    const streak = recordCompletedVoyage();
+    $("result-title").textContent = timedOut ? "The signal fades." : "A new shape in the dark.";
+    $("result-modal").querySelector(".modal-eyebrow").textContent = timedOut
+      ? "TIME SIGNAL LOST / CONSTELLATION SAVED"
+      : "VOYAGE COMPLETE / TRANSMISSION SAVED";
+    const streak = timedOut ? state.profile?.streak || 0 : recordCompletedVoyage();
     $("result-streak").textContent = state.profile ? dayCountLabel(streak).toUpperCase() : "GUEST";
     const constellation = [state.stars[0], ...state.chain.map(entry => entry.star)];
     const bounds = constellation.reduce((result, star) => ({
@@ -627,9 +816,12 @@
     state.cameraTargetX = (bounds.left + bounds.right) / 2;
     state.cameraTargetY = (bounds.top + bounds.bottom) / 2;
     state.zoomTarget = Math.max(.22, Math.min(.56, (mapBounds.width - 80) / spanX, (mapBounds.height - 80) / spanY));
+    updateTimerHud();
     ui.resultModal.classList.remove("hidden");
-    playTone(880, .22, "sine", .035);
-    window.setTimeout(() => playTone(1174, .3, "sine", .027), 120);
+    if (!timedOut) {
+      playTone(880, .22, "sine", .035);
+      window.setTimeout(() => playTone(1174, .3, "sine", .027), 120);
+    }
   }
 
   function shareText() {
@@ -638,7 +830,8 @@
     const emojis = state.chain.map(entry => entry.multiplier === 3 ? "🕳️" : entry.multiplier === 2 ? "✦" : "·").join("");
     const words = state.chain.map(entry => entry.word.toUpperCase()).join(" → ");
     const pilot = state.profile ? `${state.profile.callsign} / ${state.profile.id}` : "GUEST PILOT";
-    return `✦ ASTRALCHAIN VOYAGE ✦\n${emojis}\n${words}\n${state.score} pts · ${beaconCount} beacons · ${rareCount} rare cells\n${pilot} · ${state.profile?.streak || 0}-day streak\nSeed ${state.seed} — ${$("rank-title").textContent}\nChart your own constellation.`;
+    const outcome = state.timedOut ? "SIGNAL LOST" : "VOYAGE";
+    return `✦ ASTRALCHAIN ${outcome} ✦\n${emojis}\n${words}\n${state.score} pts · ${beaconCount} beacons · ${rareCount} rare cells\n${pilot} · ${state.profile?.streak || 0}-day streak · ${state.tabSwitches} tab switches\nSeed ${state.seed} — ${$("rank-title").textContent}\nChart your own constellation.`;
   }
 
   async function copyResult() {
@@ -912,6 +1105,7 @@
     if (!ctx || !state.width || !state.height) return;
     const delta = Math.min(50, time - (state.lastTime || time));
     state.lastTime = time;
+    tickTimer(time);
     ctx.save();
     const shakeX = state.shake > 0 ? (Math.random() - .5) * 4 * state.shake : 0;
     const shakeY = state.shake > 0 ? (Math.random() - .5) * 4 * state.shake : 0;
@@ -974,6 +1168,8 @@
     ui.startButton.addEventListener("click", () => {
       setupAudio();
       state.started = true;
+      beginTurnTimer();
+      state.previewOpening = null;
       setModal(ui.startModal, false);
       ui.input.focus({ preventScroll: true });
       ui.status.textContent = "RELAY ONLINE";
@@ -1037,10 +1233,12 @@
       }
     });
     window.addEventListener("resize", resizeCanvas);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
   }
 
   function start() {
     readProfileData();
+    readPreferences();
     initializeVoyage();
     bindEvents();
     resizeObserver = new ResizeObserver(resizeCanvas);
