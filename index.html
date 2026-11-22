@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#05070f">
+    <meta name="description" content="Build a constellation with words in AstralChain, a seven-turn galaxy game.">
+    <title>AstralChain — Chart the Unwritten</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="AstralChain home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>ASTRAL<span class="wordmark-accent">CHAIN</span></span>
+        </a>
+        <div class="topbar-center"><span class="live-dot"></span> DEEP SPACE RELAY <span class="topbar-divider">/</span> SECTOR 07</div>
+        <div class="topbar-actions">
+          <button class="icon-button theme-button" id="theme-open" type="button" aria-label="Choose a visual theme" title="Choose a visual theme">✦</button>
+          <button class="icon-button profile-button" id="profile-open" type="button" aria-label="Open player profile" title="Player profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/></svg>
+          </button>
+          <button class="icon-button" id="sound-toggle" type="button" aria-label="Mute sounds" title="Toggle sound">
+            <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg>
+            <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>
+          </button>
+          <button class="icon-button help-button" id="help-open" type="button" aria-label="How to play" title="How to play">?</button>
+        </div>
+      </header>
+
+      <section class="mission-strip" aria-label="Mission status">
+        <div class="mission-cell">
+          <span class="eyebrow">MISSION</span>
+          <strong>SEVEN WORDS TO THE STARS</strong>
+        </div>
+        <div class="mission-progress" id="turn-progress" aria-label="Turn 1 of 7">
+          <span class="progress-label">JUMP <b id="turn-number">01</b><i>/ 07</i></span>
+          <div class="progress-track" aria-hidden="true"><span id="progress-fill"></span></div>
+        </div>
+        <div class="mission-cell score-cell">
+          <span class="eyebrow">CONSTELLATION VALUE</span>
+          <strong id="score-value">0000 <small>PTS</small></strong>
+        </div>
+      </section>
+
+      <section class="play-layout">
+        <aside class="mission-panel panel">
+          <div class="panel-topline"><span>FLIGHT PLAN</span><span class="panel-code">AC—07</span></div>
+          <div class="turn-orbit" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core"><span id="orbit-turn">01</span><small>OF 07</small></div><i class="orbit-star"></i></div>
+          <p class="eyebrow category-kicker">CURRENT SECTOR / CATEGORY</p>
+          <h1 id="category-name">Space object</h1>
+          <p id="category-hint" class="category-hint">Things that drift through the dark.</p>
+          <div class="letter-rule">
+            <span class="eyebrow">YOUR WORD STARTS WITH</span>
+            <div class="required-letter" id="required-letter" aria-label="Required letter">?</div>
+          </div>
+          <div class="chain-list" id="chain-list" aria-label="Words in your constellation"></div>
+          <div class="streak-summary">
+            <span class="streak-flare" aria-hidden="true">✦</span>
+            <span class="streak-label">DAY STREAK</span>
+            <strong><span id="streak-count">0</span><small id="streak-unit"> DAYS</small></strong>
+            <span class="profile-callout" id="profile-callout">GUEST PILOT</span>
+          </div>
+          <div class="panel-foot"><span class="mini-pulse"></span> <span id="system-status">RELAY ONLINE</span><span class="coordinates" id="coordinates">0.00 · 0.00</span></div>
+        </aside>
+
+        <section class="map-column" aria-label="Interactive galaxy map">
+          <div class="map-topline">
+            <div class="map-caption"><span class="eyebrow">LIVE STAR CHART</span><span id="map-state">AWAITING TRANSMISSION</span></div>
+            <div class="map-legend"><span><i class="legend-dot current-dot"></i> YOU</span><span><i class="legend-dot beacon-dot"></i> BEACON</span><span><i class="legend-ring"></i> IN RANGE</span></div>
+          </div>
+          <div class="map-frame" id="map-frame">
+            <canvas id="galaxy-map" aria-label="Galaxy map showing stars. Select a highlighted reachable star to plot a jump."></canvas>
+            <div class="map-overlay map-overlay-tl"><span>GALACTIC PLANE</span><span>MAP 01 / 01</span></div>
+            <div class="map-overlay map-overlay-br"><span id="map-scale">1 LY / GRID</span><span>◉ LIVE SCAN</span></div>
+            <div class="map-crosshair" aria-hidden="true"></div>
+            <div class="map-toast" id="map-toast" role="status" aria-live="polite"></div>
+          </div>
+          <div class="map-footer"><span><b id="star-count">72</b> CELESTIAL BODIES DETECTED</span><span id="destination-status">SELECT A STAR AFTER ENTERING A WORD</span></div>
+        </section>
+
+        <aside class="jump-panel panel">
+          <div class="panel-topline"><span>WARP DRIVE</span><span class="drive-status"><i></i> STANDBY</span></div>
+          <label class="eyebrow word-label" for="word-input">TRANSMIT A WORD</label>
+          <div class="input-wrap" id="input-wrap">
+            <span class="input-prefix" aria-hidden="true">&gt;</span>
+            <input id="word-input" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type to charge..." aria-describedby="input-feedback">
+            <span class="input-caret" aria-hidden="true"></span>
+          </div>
+          <div class="charge-meter" aria-label="Warp charge">
+            <div class="charge-info"><span id="charge-label">WARP CHARGE</span><span id="charge-value">00%</span></div>
+            <div class="charge-track"><span id="charge-fill"></span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p id="input-feedback" class="input-feedback" aria-live="polite">A word of 3+ letters opens the lane.</p>
+          <div class="range-readout"><span class="eyebrow">EST. JUMP RANGE</span><strong id="range-value">— <small>LY</small></strong></div>
+          <div class="word-stats"><span>LETTERS <b id="letter-count">00</b></span><span>RARE CELLS <b id="rare-count">00</b></span></div>
+          <button id="jump-button" class="primary-button" type="button" disabled><span class="button-icon">↗</span><span>WARP TO STAR</span><span class="button-arrow">→</span></button>
+          <p class="jump-hint">Choose a glowing star on the chart</p>
+          <div class="score-preview"><span class="eyebrow">PROJECTED YIELD</span><strong id="yield-value">+— <small>PTS</small></strong></div>
+        </aside>
+      </section>
+      <footer class="footer"><span>ASTRALCHAIN <i>×</i> THE UNCHARTED</span><span>BUILD A WORD. DRAW A GALAXY.</span><span class="footer-seed" id="seed-display">SEED / ——</span></footer>
+    </main>
+
+    <div class="modal-backdrop" id="start-modal" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="modal-card start-card">
+        <div class="modal-orbit" aria-hidden="true"><i></i><i></i><i></i><b>A</b></div>
+        <p class="eyebrow modal-eyebrow"><span class="live-dot"></span> SIGNAL ACQUIRED / PILOT</p>
+        <h2 id="start-title">The galaxy<br>is <em>unfinished.</em></h2>
+        <p class="modal-copy">Seven words. Seven jumps. Connect the right letters and leave your mark among the stars.</p>
+        <div class="start-brief"><span>FIRST LETTER</span><strong id="start-letter">—</strong><span>SECTOR ONE</span><b>SPACE OBJECT</b></div>
+        <button id="start-button" class="primary-button modal-cta" type="button"><span>BEGIN YOUR VOYAGE</span><span class="button-arrow">→</span></button>
+        <button id="start-help" class="text-button" type="button">HOW TO PLAY <span>↗</span></button>
+        <div class="modal-bottom"><span>7 JUMPS</span><span>·</span><span>ONE CONSTELLATION</span><span>·</span><span>YOUR WORDS</span></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-card help-card">
+        <button class="modal-close" type="button" data-close="help-modal" aria-label="Close instructions">×</button>
+        <p class="eyebrow modal-eyebrow">FLIGHT MANUAL / 01—03</p>
+        <h2 id="help-title">Chart your<br><em>own course.</em></h2>
+        <div class="help-steps">
+          <div><span class="step-number">01</span><p><b>Find your word.</b> Each sector gives you a category. Start with the glowing letter, use a real English word with at least three letters, and don't repeat a word.</p></div>
+          <div><span class="step-number">02</span><p><b>Charge the lane.</b> Longer words and rare letters stretch your range. The next word begins with the last letter of this one.</p></div>
+          <div><span class="step-number">03</span><p><b>Choose a star.</b> Click any star inside the cyan range ring, then warp. Gold beacons are worth more. Make seven jumps to complete your constellation.</p></div>
+        </div>
+        <p class="help-note">Words are checked against a built-in English lexicon with a permissive fallback for less common words. Category answers use your best judgment.</p>
+        <button class="primary-button modal-cta" type="button" data-close="help-modal"><span>GOT IT, PILOT</span><span class="button-arrow">→</span></button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-card result-card">
+        <div class="result-sparkle" aria-hidden="true">✦</div>
+        <p class="eyebrow modal-eyebrow">VOYAGE COMPLETE / TRANSMISSION SAVED</p>
+        <h2 id="result-title">A new shape<br>in the <em>dark.</em></h2>
+        <div class="result-score"><span>CONSTELLATION VALUE</span><strong id="final-score">0000</strong><small>PTS</small></div>
+        <div class="rank-line"><span>YOUR CALLSIGN</span><strong id="rank-title">Starlight Scout</strong></div>
+        <div class="result-stat-grid">
+          <div><span>WORDS CHAINED</span><b id="result-words">07</b></div>
+          <div><span>RARE CELLS</span><b id="result-rares">00</b></div>
+          <div><span>BEACONS FOUND</span><b id="result-beacons">00</b></div>
+          <div><span>DAY STREAK</span><b id="result-streak">0 DAYS</b></div>
+          <div><span>WORDS</span><b id="result-chain">—</b></div>
+        </div>
+        <button id="share-button" class="primary-button modal-cta" type="button"><span>✦ &nbsp; COPY SHAREABLE RESULT</span><span class="button-arrow">↗</span></button>
+        <button id="play-again" class="text-button" type="button">FLY ANOTHER VOYAGE <span>↻</span></button>
+        <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+      <div class="modal-card profile-card">
+        <button class="modal-close" type="button" data-close="profile-modal" aria-label="Close player profile">×</button>
+        <p class="eyebrow modal-eyebrow">PILOT RECORD / LOCAL SAVE</p>
+        <h2 id="profile-title">Your own<br><em>orbit.</em></h2>
+        <p class="modal-copy">Create a local pilot profile. Your code and progress stay in this browser.</p>
+        <label class="profile-field-label" for="callsign-input">CALLSIGN</label>
+        <input class="profile-input" id="callsign-input" type="text" maxlength="18" autocomplete="nickname" placeholder="e.g. Nova">
+        <div class="account-code-box">
+          <div><span class="eyebrow">PLAYER CODE</span><strong id="account-code">NO CODE YET</strong></div>
+          <span class="code-spark" aria-hidden="true">✦</span>
+        </div>
+        <div class="profile-stats">
+          <div><span>VOYAGES</span><b id="profile-voyages">0</b></div>
+          <div><span>BEST SCORE</span><b id="profile-best">0</b></div>
+          <div><span>DAY STREAK</span><b id="profile-streak">0</b></div>
+          <div><span>BEACONS</span><b id="profile-beacons">0</b></div>
+        </div>
+        <button class="primary-button modal-cta" id="profile-save" type="button"><span>CREATE LOCAL ACCOUNT</span><span class="button-arrow">↗</span></button>
+        <button class="text-button profile-copy" id="profile-copy" type="button" disabled>COPY PLAYER CODE <span>⧉</span></button>
+        <p class="profile-feedback" id="profile-feedback" aria-live="polite">No network or password required. Save the code if you want to keep a note of it.</p>
+        <p class="local-note">Complete a voyage on consecutive days to grow your streak. This local profile is removed if browser storage is cleared.</p>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="theme-modal" role="dialog" aria-modal="true" aria-labelledby="theme-title">
+      <div class="modal-card theme-card">
+        <button class="modal-close" type="button" data-close="theme-modal" aria-label="Close visual themes">×</button>
+        <p class="eyebrow modal-eyebrow">CHROMATIC SYSTEMS / 04</p>
+        <h2 id="theme-title">Choose your<br><em>universe.</em></h2>
+        <p class="modal-copy">A new palette for the same infinite map.</p>
+        <div class="skin-grid" id="skin-grid">
+          <button class="skin-option" type="button" data-skin-choice="nebula" aria-pressed="false">
+            <span class="skin-preview nebula-preview"><i>✦</i><b>·· ·</b></span><strong>Nebula</strong><small>CYAN / VIOLET</small>
+          </button>
+          <button class="skin-option" type="button" data-skin-choice="starlight" aria-pressed="false">
+            <span class="skin-preview starlight-preview"><i>✦</i><b>· ✧</b></span><strong>Starlight</strong><small>GOLD / ROSE</small>
+          </button>
+          <button class="skin-option" type="button" data-skin-choice="starship" aria-pressed="false">
+            <span class="skin-preview starship-preview"><i>⌁</i><b>▰ ·</b></span><strong>Starship</strong><small>ICE / ORBITAL</small>
+          </button>
+          <button class="skin-option" type="button" data-skin-choice="aurora" aria-pressed="false">
+            <span class="skin-preview aurora-preview"><i>✧</i><b>· ∿</b></span><strong>Aurora</strong><small>MINT / LILAC</small>
+          </button>
+        </div>
+        <p class="theme-feedback" id="theme-feedback" aria-live="polite">Your selection is saved on this device.</p>
+      </div>
+    </div>
+  </body>
+</html>
