@@ -2,9 +2,12 @@
   "use strict";
 
   const RARE_LETTERS = new Set("qzxjkvwy");
+  const CASUAL_TRICKY_LETTERS = new Set("qxzj");
+  const NICHE_RANGE_BONUS = 155;
+  const NICHE_SCORE_BONUS = 45;
   const PROFILE_STORAGE_KEY = "astralchain.profile.v1";
   const THEME_STORAGE_KEY = "astralchain.theme.v1";
-  const THEMES = new Set(["nebula", "starlight", "starship", "aurora"]);
+  const THEMES = new Set(["nebula", "starlight", "starship", "aurora", "cyberpunk", "simple", "ember"]);
   const MODES = {
     hardcore: { name: "Hardcore", timeLimit: 15 },
     regular: { name: "Regular", timeLimit: 45 },
@@ -26,6 +29,13 @@
   CATEGORIES[1].words += ",xenopus,xerus";
   CATEGORIES[7].words += ",xalapa,xian";
   CATEGORIES[8].words += ",epee,estoc,naginata,onager,uzi,voulge,xiphos,yari,zweihander";
+  CATEGORIES.push(
+    { name: "Gaming", hint: "Video games, tabletop games, and play.", words: "arcade,avatar,battle,bingo,boss,button,campaign,card,character,chess,checkpoint,controller,console,coop,craft,quest,creature,critical,damage,dice,dungeon,emulator,experience,fantasy,fighter,final,fire,game,gamer,gaming,glitch,goal,grind,guide,guild,healer,hero,indie,inventory,item,joystick,level,loot,magic,match,maze,mechanic,mission,multiplayer,npc,online,party,patch,platform,player,power,puzzle,raid,rank,retro,respawn,reward,rpg,save,score,season,server,session,shield,skill,skin,speedrun,spell,splitscreen,stage,strategy,stream,table,team,texture,tile,token,turn,tutorial,update,video,victory,virtual,voice,weapon,win,wizard,world,xp"},
+    { name: "Bible", hint: "People, places, and ideas from the Bible.", words: "aaron,abraham,adam,advent,altar,amen,angel,apostle,ark,baptism,bethlehem,bible,blessing,calvary,canaan,cain,church,covenant,creation,david,disciple,eden,egypt,elijah,esther,exodus,faith,galilee,genesis,goliath,gospel,grace,heaven,isaac,isaiah,israel,jacob,james,jericho,jerusalem,jesus,john,joseph,judah,judas,king,leah,levi,lot,luke,mark,mary,matthew,mercy,miriam,moses,noah,parable,passover,paul,peter,pharaoh,philip,prayer,prophet,psalm,redemption,resurrection,ruth,sabbath,salvation,samson,samuel,sarah,satan,scripture,sermon,shepherd,sin,solomon,spirit,temple,testament,thomas,timothy,tribe,truth,verse,wisdom,worship,zion"},
+    { name: "Technology", hint: "Devices, software, and digital ideas.", words: "algorithm,app,application,backup,battery,blog,bluetooth,bot,browser,byte,cable,cache,call, camera,chip,cloud,code,computer,connection,console,cursor,cyber,data,database,desktop,digital,display,domain,download,drive,email,emoji,engine,ethernet,file,filter,firewall,folder,format,forum,game,gadget,gigabyte,hardware,headset,icon,inbox,internet,keyboard,laptop,laser,link,login,machine,malware,memory,message,microchip,microphone,modem,monitor,mouse,network,online,operating,output,password,phone,pixel,platform,plug,portal,processor,program,python,radio,robot,router,screen,search,server,signal,software,solar,source,storage,stream,system,tablet,technology,terminal, touch, update,upload,user,video,virtual,website,wifi,window,wireless"},
+    { name: "Music", hint: "Songs, instruments, and sounds.", words: "album,alto,anthem,arrangement,artist,band,bar,bass,beat,bluegrass,blues,brass,chorus,cello,choir,chord,clarinet,classical,club,concert,country,cymbal,dance,disco,drum,duet,electric,flute,folk,gig,gospel,guitar,harmony,harp,hiphop,horn,jazz,key,keyboard,lyric,melody,metal,microphone,musician,music,opera,orchestra,organ,piano,pop,producer,record,reggae,release,remix,rhythm,rock,saxophone,singer,song,soprano,stage,strings,symphony,tempo,theater,trumpet,tune,ukulele,viola,violin,voice,waltz,wind,woodwind"},
+    { name: "Sports", hint: "Games, teams, athletes, and competition.", words: "archery,arena,athlete,badminton,ball,baseball,basketball,bike,boxing,coach,competition,cricket,cup,cycling,defense,derby,diving,draw,fan,field,final,fitness,football,game,goal,golf,gym,gymnastics,hockey,home,inning,judo,karate,kick,league,marathon,match,medal,net,olympics,opponent,pass,pitch,player,playoff,pool,practice,quarter,race,record,referee,replay,ring,rodeo,rugby,runner,running,score,season,serve,skate,skating,ski,soccer,softball,sport,sprint,stadium,strike,surf,swim,swimming,team,tennis,throw,track,trophy,volleyball,walk,wrestling,yoga"}
+  );
 
   const KNOWN_WORDS = new Set(CATEGORIES.flatMap(category => category.words.split(",").map(word => word.trim().toLowerCase()).filter(Boolean)));
   const STAR_TYPES = [
@@ -37,12 +47,15 @@
   const WORD_BANK = new Set([
     ...KNOWN_WORDS, "abandon","ability","about","above","abroad","absence","absolute","absorb","abstract","academy","accept","accident","accompany","account","achieve","acoustic","acquire","across","adapt","address","adjust","admit","advance","advice","affair","affect","afford","afraid","agenda","agree","ahead","alarm","album","alert","alien","alive","allow","almost","alone","along","alter","always","amount","anchor","ancient","angle","answer","anyone","anyway","apart","apology","appear","approve","arch","area","argue","arise","armed","around","arrange","arrest","artist","aspect","assist","attack","attempt","attend","author","autumn","avoid","awake","award","aware","back","badger","baker","bamboo","barely","bark","barn","barrel","basic","basket","battle","beach","beauty","because","become","before","begin","behave","behind","belief","believe","belong","below","benefit","beside","better","between","beyond","bicycle","birth","bitter","black","blanket","blessing","blind","block","blood","board","boast","body","bonus","border","borrow","bottle","bottom","brain","branch","brave","breadth","break","breeze","brick","bridge","bright","bring","broad","broken","brother","brown","brush","bubble","budget","buffalo","bundle","burden","business","button","cabin","cable","calculate","camera","camp","canal","cancel","candle","capable","capital","captain","carbon","career","careful","carpet","castle","casual","cause","caution","ceiling","center","century","certain","chain","chair","chance","change","chapter","character","charity","charm","cheap","check","cheerful","chest","chief","choice","choose","church","circle","citizen","city","claim","class","clean","clear","clerk","clever","client","climate","clock","cloud","coast","collect","college","color","comfort","command","common","company","compare","complete","complex","concern","concert","conduct","connect","consider","contain","control","copy","corner","correct","cost","cotton","council","country","couple","course","cousin","cover","craft","credit","crime","crisis","cross","crowd","culture","current","custom","damage","danger","data","daughter","dawn","debate","decade","deep","degree","demand","dentist","depend","describe","design","detail","develop","device","diamond","different","dinner","direct","dirty","disappear","distance","divide","doctor","dollar","double","dozen","drama","dream","dress","drink","during","eager","early","easily","eastern","economy","educate","effect","effort","eight","either","elder","electric","elegant","eleven","emotion","employ","empty","enable","encounter","engine","enjoy","enough","enter","entire","entry","equal","escape","estate","even","event","exact","example","excellent","except","exchange","exist","expect","expensive","experience","expert","explain","extra","eye","face","fact","factor","fair","faith","family","famous","fantasy","farmer","fashion","fault","favor","favorite","feature","fellow","female","fence","festival","fever","field","fierce","figure","final","finance","finger","finish","fire","first","flame","flat","flight","floor","flower","focus","forest","forget","forward","frame","freedom","fresh","friend","front","fruit","future","garden","general","gentle","gift","girl","glad","glass","global","glove","goal","good","government","grain","grand","grass","great","green","ground","group","growth","guide","habit","half","hand","handle","handsome","happen","happy","harbor","hard","hardly","health","heart","heavy","hello","history","holiday","honest","honor","hospital","hotel","hour","house","human","hundred","hungry","husband","idea","image","important","include","income","increase","indeed","independent","industry","inform","inside","instead","interest","international","interview","introduce","invent","invite","island","issue","item","itself","jacket","january","journey","judge","justice","kangaroo","kitchen","knee","knife","knowledge","labor","language","large","later","laugh","layer","leader","learn","leather","legal","length","letter","level","library","light","limit","little","local","location","machine","magazine","manager","market","marriage","material","matter","meaning","measure","media","medical","member","memory","message","middle","million","minute","mirror","modern","moment","money","morning","mother","mountain","music","mystery","nation","natural","nature","nearby","necessary","network","never","night","normal","north","number","object","observe","ocean","office","often","opinion","opposite","orange","order","ordinary","organize","original","outside","page","palace","parent","particular","partner","party","patient","pattern","people","perfect","perhaps","period","personal","picture","piece","place","planet","plant","pleasant","please","plenty","pocket","popular","position","possible","power","practice","prepare","present","president","pretty","price","private","problem","produce","product","program","project","promise","protect","provide","public","purpose","quality","quarter","question","quick","quiet","quite","quote","radio","raise","random","rather","reach","reason","receive","recent","record","reduce","region","regular","related","remain","remove","repair","repeat","reply","report","represent","request","require","research","resource","respect","respond","result","return","rich","right","river","road","rock","room","rough","round","routine","royal","rule","safety","same","sample","satisfy","science","season","second","section","secure","seem","select","sense","series","serious","service","settle","seven","several","shadow","shape","share","sharp","shelter","shoulder","simple","since","single","sister","skill","small","smooth","social","society","somebody","someone","something","sometimes","source","south","special","speech","speed","spend","spirit","square","station","status","steady","story","straight","strange","street","strong","student","success","suggest","summer","supply","support","sure","system","table","talent","target","teacher","technology","temperature","theater","theory","there","thing","thirty","thought","thousand","through","together","tomorrow","tongue","total","toward","trade","tradition","traffic","training","treasure","treatment","trouble","truth","twenty","under","understand","unique","until","unusual","update","useful","usually","value","various","vehicle","version","village","vision","voice","volume","voyage","weather","welcome","western","whether","whole","window","winter","wonderful","world","would","yellow","yesterday","young","youth","zero","zone"
   ]);
+  const EVERYDAY_WORDS = new Set("act,animal,apple,arm,arrow,ask,ball,band,bark,base,basket,bear,beat,bed,bee,bend,bike,bird,bit,blade,boat,book,bow,box,boy,branch,bread,bug,build,bus,call,calm,car,card,care,carry,cat,catch,cell,chain,chair,change,charge,check,child,choose,city,clay,clean,climb,clock,close,cloud,club,coat,code,cold,come,common,cook,copy,corner,cost,cow,crab,craft,create,crew,cry,cup,cut,dance,dark,data,date,day,deal,deep,deer,dice,dirt,dish,dog,door,draw,dream,drink,drive,drop,dry,duck,dust,earn,earth,east,eat,echo,edge,egg,empty,end,enter,event,face,fact,fall,farm,fast,fear,feed,feel,field,film,find,fire,fish,fit,flag,flat,fly,food,foot,forest,form,free,friend,frog,front,fruit,full,game,gas,gate,gear,gift,girl,give,glad,glass,glow,goal,goat,gold,good,grab,grass,gray,green,group,grow,guard,guess,guide,guitar,gym,hair,half,hand,hang,happy,hard,hat,have,head,hear,heart,heat,help,hide,high,hill,hit,hold,hole,home,hope,horse,hot,house,human,hunt,hurt,ice,idea,image,inch,iron,item,jam,jazz,join,joke,jump,keep,kick,kind,king,kit,knee,knife,know,lake,land,last,late,laugh,leaf,learn,leave,leg,level,life,lift,light,like,line,link,list,live,load,lock,look,lose,love,low,make,man,map,mark,match,meal,mean,meet,melt,metal,milk,mind,mine,minute,miss,model,moon,more,move,movie,mud,music,name,narrow,nation,nature,near,neck,need,net,new,next,nice,night,north,note,number,oak,ocean,offer,oil,old,open,order,other,ounce,outside,oven,owner,page,paint,pair,paper,park,part,party,pass,past,path,peace,pen,people,pet,phone,piano,pick,picture,pie,pig,pile,pink,pitch,place,plan,plant,play,plenty,plug,poem,point,pop,post,pot,power,press,price,pride,print,prize,program,proof,pull,pump,pun,pure,push,queen,quick,quiet,quite,quiz,race,radio,rain,raise,read,ready,real,reason,red,rest,rice,rich,ride,ring,rise,river,road,rock,roll,room,root,rope,rose,round,row,rule,run,safe,sail,salt,same,sand,save,school,score,sea,search,seat,see,seed,seek,seem,send,serve,set,seven,shape,share,sheep,sheet,shelf,shine,ship,shirt,shoe,shoot,shop,short,show,sick,side,sign,silk,silver,sing,sit,six,size,skill,skin,sky,slide,slow,small,smell,smile,snow,soft,song,sound,south,space,speak,speed,spell,spend,spin,spirit,split,spot,square,star,start,stay,steam,steel,step,stick,still,stone,stop,store,storm,story,street,strong,study,sugar,suit,sun,sure,sweet,swim,swing,table,tail,take,talk,tall,tank,tap,task,taste,team,tear,teach,team,teen,tell,ten,term,test,text,then,thing,think,throw,tide,time,tiny,tip,tire,today,toe,tool,top,touch,town,toy,track,trade,train,travel,tree,trip,true,try,tune,turn,twelve,twenty,under,unit,unite,until,up,use,user,usual,value,view,village,visit,voice,wait,walk,wall,want,war,warm,wash,watch,water,wave,way,wear,week,well,west,wet,what,when,where,which,while,white,whole,wide,win,wind,wing,winter,wire,wise,wish,with,wood,word,work,world,worry,write,wrong,year,yellow,yes,yet,you,young,zero,zone");
+  "africa,album,angel,animal,apple,arcade,asteroid,banana,baseball,bible,bread,brown,bus,canada,car,cat,cheese,chicken,computer,comet,country,cup,dance,david,desert,dolphin,earth,elephant,emotion,energy,europa,family,football,forest,galaxy,geography,grape,green,hammer,heaven,india,internet,jesus,jupiter,keyboard,laptop,lemon,lion,magnet,marble,mars,mercy,meteor,milk,moon,mountain,music,neptune,noah,ocean,orange,paris,phone,piano,planet,pluto,rabbit,rain,river,robot,rocket,salad,satellite,school,shield,ship,shoes,silver,snow,space,star,stone,sun,sword,technology,tiger,tomato,train,tree,turtle,venus,video,water,whale,wolf,world,yak,yogurt,zebra,beaver,bison,camel,cheetah,cobra,coyote,crab,crow,deer,donkey,duck,eagle,elk,emu,fish,fox,frog,gecko,goat,goose,hamster,hare,hawk,horse,iguana,jaguar,kangaroo,koala,leopard,lizard,llama,lobster,moose,mouse,mule,newt,octopus,otter,owl,oyster,panda,parrot,peacock,penguin,pig,pigeon,quail,raccoon,rat,raven,reindeer,rhino,robin,salmon,seal,shark,sheep,skunk,sloth,snake,sparrow,squid,squirrel,starfish,swan,tapir,toad,toucan,trout,tuna,turkey,walrus,wasp,weasel,wombat,wren".split(",").forEach(word => EVERYDAY_WORDS.add(word));
   const PHONOTACTIC_BLOCKLIST = /(?:qwr|qzx|zxq|jzx|vvv|www|yyy|jjj|qqq|zzz|xxx|kkk|wvv|qj|jq|qz|zq|xq|qx|qk|kq)/i;
   const $ = id => document.getElementById(id);
   const ui = {
     canvas: $("galaxy-map"), mapFrame: $("map-frame"), input: $("word-input"), category: $("category-name"), hint: $("category-hint"),
     letter: $("required-letter"), startLetter: $("start-letter"), startModal: $("start-modal"), startButton: $("start-button"),
     helpModal: $("help-modal"), resultModal: $("result-modal"), jumpButton: $("jump-button"), feedback: $("input-feedback"),
+    suggestion: $("word-suggestion"),
     chargeFill: $("charge-fill"), chargeValue: $("charge-value"), chargeLabel: $("charge-label"), range: $("range-value"),
     letterCount: $("letter-count"), rareCount: $("rare-count"), yield: $("yield-value"), turn: $("turn-number"),
     orbitTurn: $("orbit-turn"), progress: $("progress-fill"), score: $("score-value"), chain: $("chain-list"),
@@ -195,7 +208,7 @@
       button.addEventListener("click", () => {
         state.mode = button.dataset.modeChoice;
         state.timeLimit = MODES[state.mode].timeLimit;
-        updateSetupOptions();
+        updateSetupOptions(true);
         savePreferences();
       });
     });
@@ -270,6 +283,9 @@
     const category = state.categoryOrder[state.turn];
     $("criteria-category").textContent = category ? category.name.toUpperCase() : "NO ACTIVE SECTOR";
     $("criteria-letter").textContent = state.requiredLetter ? state.requiredLetter.toUpperCase() : "—";
+    $("criteria-chain").textContent = state.mode === "hardcore"
+      ? "NEXT WORD STARTS WITH LAST LETTER"
+      : "AVOID Q · X · Z · J ENDINGS";
   }
 
   function tickTimer(time) {
@@ -414,11 +430,74 @@
     state.zoom = state.zoomTarget = .58;
   }
 
-  function chooseStart(openingCategory = state.selectedCategories[Math.floor(Math.random() * state.selectedCategories.length)] || CATEGORIES[0]) {
-    const openingLetters = [...new Set(openingCategory.words.split(",")
+  function categoryWords(category) {
+    return category.words.split(",")
       .map(word => word.trim().toLowerCase())
-      .filter(word => /^[a-z]{3,}$/.test(word))
-      .map(word => word[0]))];
+      .filter(word => /^[a-z]{3,}$/.test(word));
+  }
+
+  function oneEditApart(first, second) {
+    if (first === second || Math.abs(first.length - second.length) > 1) return false;
+    if (first.length === second.length) {
+      const differences = [];
+      for (let index = 0; index < first.length; index++) {
+        if (first[index] !== second[index]) differences.push(index);
+      }
+      if (differences.length === 1) return true;
+      return differences.length === 2
+        && differences[1] === differences[0] + 1
+        && first[differences[0]] === second[differences[1]]
+        && first[differences[1]] === second[differences[0]];
+    }
+
+    const shorter = first.length < second.length ? first : second;
+    const longer = first.length < second.length ? second : first;
+    let shortIndex = 0;
+    let longIndex = 0;
+    let skipped = false;
+    while (shortIndex < shorter.length && longIndex < longer.length) {
+      if (shorter[shortIndex] === longer[longIndex]) {
+        shortIndex++;
+        longIndex++;
+      } else if (skipped) {
+        return false;
+      } else {
+        skipped = true;
+        longIndex++;
+      }
+    }
+    return true;
+  }
+
+  function suggestWord(raw) {
+    const typo = raw.trim().toLowerCase();
+    if (!/^[a-z]{3,24}$/.test(typo)) return "";
+    const category = state.categoryOrder[state.turn] || CATEGORIES[0];
+    const candidates = categoryWords(category).filter(candidate =>
+      candidate[0] === state.requiredLetter
+      && !state.usedWords.has(candidate)
+      && (state.mode === "hardcore" || !CASUAL_TRICKY_LETTERS.has(candidate.slice(-1)))
+      && (state.turn >= 6 || state.selectedCategories.some(item => categoryHasStart(item, candidate.slice(-1))))
+      && oneEditApart(typo, candidate)
+    );
+    candidates.sort((first, second) =>
+      Number(!EVERYDAY_WORDS.has(first)) - Number(!EVERYDAY_WORDS.has(second))
+      || Math.abs(first.length - typo.length) - Math.abs(second.length - typo.length)
+      || first.localeCompare(second)
+    );
+    return candidates[0] || "";
+  }
+
+  function categoryHasStart(category, letter) {
+    return categoryWords(category).some(word => word.startsWith(letter));
+  }
+
+  function chooseStart(openingCategory = state.selectedCategories[Math.floor(Math.random() * state.selectedCategories.length)] || CATEGORIES[0]) {
+    const words = categoryWords(openingCategory);
+    const easyWords = state.mode === "hardcore"
+      ? words
+      : words.filter(word => !CASUAL_TRICKY_LETTERS.has(word[0]));
+    const openingLetters = [...new Set((easyWords.length ? easyWords : words).map(word => word[0]))];
     return { letter: openingLetters[Math.floor(Math.random() * openingLetters.length)], category: openingCategory };
   }
 
@@ -439,13 +518,10 @@
     if (turn === 0) return state.categoryOrder[0] || state.selectedCategories[0] || CATEGORIES[0];
     const previousLast = state.chain[turn - 1]?.word.slice(-1).toLowerCase();
     const selected = state.selectedCategories.length ? state.selectedCategories : CATEGORIES;
-    if (selected.length === 1) return selected[0];
     const previousCategory = state.categoryOrder[turn - 1];
-    const matching = selected.filter(category =>
-      category.words.split(",").some(word => word.trim().toLowerCase().startsWith(previousLast))
-    );
+    const matching = selected.filter(category => categoryHasStart(category, previousLast));
     const otherMatching = matching.filter(category => category !== previousCategory);
-    const choices = otherMatching.length ? otherMatching : matching.length ? matching : selected;
+    const choices = otherMatching.length ? otherMatching : matching;
     return choices[Math.floor(Math.random() * choices.length)];
   }
 
@@ -506,7 +582,7 @@
     $("result-title").textContent = "A new shape in the dark.";
     $("result-modal").querySelector(".modal-eyebrow").textContent = "VOYAGE COMPLETE / TRANSMISSION SAVED";
     ui.input.value = "";
-    ui.canvas.setAttribute("aria-label", "Galaxy map showing 72 stars. Select a highlighted reachable star to plot a jump.");
+    ui.canvas.setAttribute("aria-label", "Galaxy map showing 72 stars. Press Enter to jump to the farthest reachable star or select one on the map.");
     updateTimerHud();
   }
 
@@ -534,11 +610,13 @@
     const letters = word.toLowerCase().replace(/[^a-z]/g, "");
     const rare = [...letters].filter(letter => RARE_LETTERS.has(letter)).length;
     const unique = new Set(letters).size;
+    const niche = letters.length > 0 && !EVERYDAY_WORDS.has(letters);
     return {
       rare,
       unique,
-      range: Math.min(570, 86 + letters.length * 22 + rare * 34 + unique * 5),
-      charge: Math.min(100, Math.round(letters.length * 7.5 + rare * 11))
+      niche,
+      range: Math.min(650, 86 + letters.length * 22 + rare * 34 + unique * 5 + (niche ? NICHE_RANGE_BONUS : 0)),
+      charge: Math.min(100, Math.round(letters.length * 7.5 + rare * 11 + (niche ? 16 : 0)))
     };
   }
 
@@ -552,16 +630,29 @@
       return { valid: false, message: "That doesn't look like an English word. Try another.", kind: "error" };
     }
     const category = state.categoryOrder[state.turn] || CATEGORIES[0];
-    const common = category.words.split(",").map(item => item.trim().toLowerCase());
+    const common = categoryWords(category);
     const recognized = KNOWN_WORDS.has(word) || WORD_BANK.has(word);
     const categoryMatch = common.includes(word);
     if (!categoryMatch && recognized) return { valid: false, message: `Try a ${category.name.toLowerCase()} for this sector.`, kind: "warning" };
-    if (!categoryMatch && !recognized) {
-      const bucketHint = word.length >= 4 && /[aeiouy]/.test(word) && !/([a-z])\1{3}/.test(word);
-      if (!bucketHint) return { valid: false, message: "Check the spelling and try a real English word.", kind: "error" };
-      return { valid: true, message: `Word-shape accepted. Match the ${category.name.toLowerCase()} category.`, kind: "warning", word, recognized: false };
+    if (!categoryMatch) return { valid: false, message: "Check the spelling and use a word in this sector.", kind: "error" };
+    const casual = state.mode !== "hardcore";
+    if (casual && CASUAL_TRICKY_LETTERS.has(word.slice(-1))) {
+      return { valid: false, message: "In this mode, finish on an easy letter (avoid Q, X, Z, or J) to keep the chain playable.", kind: "warning" };
     }
-    return { valid: true, message: `${category.name} recognized. Plot your destination.`, kind: "valid", word, recognized: true };
+    const hasNextWord = state.selectedCategories.some(candidate => categoryHasStart(candidate, word.slice(-1)));
+    if (state.turn < 6 && !hasNextWord) {
+      return { valid: false, message: "Choose a word ending with a letter used by one of your selected sectors.", kind: "warning" };
+    }
+    const niche = !EVERYDAY_WORDS.has(word);
+    return {
+      valid: true,
+      message: niche
+        ? `${category.name} recognized · niche answer +${NICHE_RANGE_BONUS} LY.`
+        : `${category.name} recognized. Plot your destination.`,
+      kind: "valid",
+      word,
+      recognized: true
+    };
   }
 
   function reachableStars(range) {
@@ -573,9 +664,19 @@
   }
 
   function scoreFor(word, star) {
-    const { rare } = rangeFor(word);
-    const wordValue = word.length * 12 + rare * 18;
+    const { rare, niche } = rangeFor(word);
+    const wordValue = word.length * 12 + rare * 18 + (niche ? NICHE_SCORE_BONUS : 0);
     return Math.round((wordValue + 30) * star.multiplier);
+  }
+
+  function applyWordSuggestion(word = ui.suggestion.dataset.suggestedWord) {
+    if (!word) return;
+    ui.input.value = word;
+    updateInput();
+    ui.feedback.textContent = `Corrected to “${word}”. Press Enter again to warp.`;
+    ui.feedback.className = "input-feedback valid";
+    ui.input.focus({ preventScroll: true });
+    ui.input.setSelectionRange(word.length, word.length);
   }
 
   function updateInput() {
@@ -592,6 +693,8 @@
     ui.chargeLabel.textContent = stats.charge >= 68 ? "LANE OVERCHARGED" : "WARP CHARGE";
     ui.jumpButton.disabled = true;
     ui.jumpButton.classList.remove("ready");
+    ui.suggestion.hidden = true;
+    delete ui.suggestion.dataset.suggestedWord;
     ui.mapFrame.classList.toggle("charged", stats.charge >= 68);
     ui.input.closest(".jump-panel").classList.toggle("charged", stats.charge >= 68);
     state.targetStar = null;
@@ -615,7 +718,7 @@
       ui.feedback.textContent = result.message;
       ui.feedback.className = `input-feedback ${result.kind}`;
       ui.mapState.textContent = `${reachable.length} DESTINATIONS IN RANGE`;
-      ui.destination.textContent = reachable.length ? "CHOOSE A GLOWING STAR TO PLOT YOUR JUMP" : "NO UNCLAIMED STARS IN RANGE — ADD RARE LETTERS";
+      ui.destination.textContent = reachable.length ? "CLICK A STAR OR PRESS ENTER FOR FARTHEST" : "NO UNCLAIMED STARS IN RANGE — ADD RARE LETTERS";
       if (!reachable.length) {
         ui.feedback.textContent = "No stars in range. Try a longer word or a rare letter.";
         ui.feedback.className = "input-feedback warning";
@@ -627,6 +730,13 @@
       ui.feedback.className = `input-feedback ${result?.kind || ""}`;
       ui.mapState.textContent = "CHECK WORD TO OPEN HYPER-LANE";
       ui.destination.textContent = "A VALID TRANSMISSION WILL REVEAL STAR RANGE";
+      const suggestion = suggestWord(clean);
+      if (suggestion) {
+        ui.suggestion.dataset.suggestedWord = suggestion;
+        ui.suggestion.textContent = `SPELLING? USE “${suggestion.toUpperCase()}”`;
+        ui.suggestion.setAttribute("aria-label", `Replace with ${suggestion}`);
+        ui.suggestion.hidden = false;
+      }
     }
     ui.yield.innerHTML = state.targetStar ? `+${scoreFor(clean, state.targetStar)} <small>PTS</small>` : "+— <small>PTS</small>";
     $("input-wrap").classList.toggle("charged", stats.charge >= 68);
@@ -706,10 +816,10 @@
     const word = state.preview.word;
     const points = scoreFor(word, destination);
     const start = state.currentStar;
-    const rare = rangeFor(word).rare;
+    const { rare, niche } = rangeFor(word);
     const entry = {
       word, points, letter: word.slice(-1), star: destination,
-      multiplier: destination.multiplier, rare, type: destination.type
+      multiplier: destination.multiplier, rare, niche, type: destination.type
     };
     destination.claimed = true;
     destination.claimTurn = state.turn;
@@ -851,11 +961,12 @@
   function shareText() {
     const beaconCount = state.chain.filter(entry => entry.multiplier > 1).length;
     const rareCount = state.chain.reduce((sum, entry) => sum + entry.rare, 0);
+    const nicheCount = state.chain.filter(entry => entry.niche).length;
     const emojis = state.chain.map(entry => entry.multiplier === 3 ? "🕳️" : entry.multiplier === 2 ? "✦" : "·").join("");
     const words = state.chain.map(entry => entry.word.toUpperCase()).join(" → ");
     const pilot = state.profile ? `${state.profile.callsign} / ${state.profile.id}` : "GUEST PILOT";
     const outcome = state.timedOut ? "SIGNAL LOST" : "VOYAGE";
-    return `✦ ASTRALCHAIN ${outcome} ✦\n${emojis}\n${words}\n${state.score} pts · ${beaconCount} beacons · ${rareCount} rare cells\n${pilot} · ${state.profile?.streak || 0}-day streak · ${state.tabSwitches} tab switches\nSeed ${state.seed} — ${$("rank-title").textContent}\nChart your own constellation.`;
+    return `✦ ASTRALCHAIN ${outcome} ✦\n${emojis}\n${words}\n${state.score} pts · ${beaconCount} beacons · ${rareCount} rare cells · ${nicheCount} niche answers\n${pilot} · ${state.profile?.streak || 0}-day streak · ${state.tabSwitches} tab switches\nSeed ${state.seed} — ${$("rank-title").textContent}\nChart your own constellation.`;
   }
 
   async function copyResult() {
@@ -1180,8 +1291,35 @@
       }
     });
     ui.input.addEventListener("keydown", event => {
-      if (event.key === "Enter" && !ui.jumpButton.disabled) plotJump();
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (!state.started || state.animatingJump || state.ended) return;
+      const validation = validWord(ui.input.value);
+      if (!validation.valid) {
+        const suggestion = suggestWord(ui.input.value);
+        if (suggestion) {
+          applyWordSuggestion(suggestion);
+          return;
+        }
+        ui.feedback.textContent = validation.message;
+        ui.feedback.className = `input-feedback ${validation.kind}`;
+        return;
+      }
+      const stars = state.preview?.stars || [];
+      if (!stars.length) {
+        ui.feedback.textContent = "No reachable stars. Try a longer or more niche category answer.";
+        ui.feedback.className = "input-feedback warning";
+        return;
+      }
+      state.targetStar = stars.reduce((farthest, star) =>
+        Math.hypot(star.x - state.currentStar.x, star.y - state.currentStar.y) >
+          Math.hypot(farthest.x - state.currentStar.x, farthest.y - state.currentStar.y)
+          ? star
+          : farthest
+      );
+      plotJump();
     });
+    ui.suggestion.addEventListener("click", () => applyWordSuggestion());
     ui.canvas.addEventListener("click", event => {
       if (!state.started || state.animatingJump) return;
       const previous = state.targetStar;
@@ -1190,6 +1328,7 @@
     });
     ui.jumpButton.addEventListener("click", plotJump);
     ui.startButton.addEventListener("click", () => {
+      initializeVoyage();
       setupAudio();
       state.started = true;
       beginTurnTimer();
