@@ -76,7 +76,7 @@
           </div>
           <div class="map-frame" id="map-frame">
             <canvas id="galaxy-map" aria-label="Galaxy map showing stars. Press Enter to jump to the farthest reachable star or select one on the map."></canvas>
-            <div class="map-overlay map-overlay-tl"><span>GALACTIC PLANE</span><span>MAP 01 / 01</span></div>
+            <div class="map-overlay map-overlay-tl"><span id="map-context">GALACTIC PLANE</span><span id="map-number">MAP 01 / 01</span></div>
             <div class="map-overlay map-overlay-br"><span id="map-scale">1 LY / GRID</span><span>◉ LIVE SCAN</span></div>
             <div class="map-crosshair" aria-hidden="true"></div>
             <div class="map-toast" id="map-toast" role="status" aria-live="polite"></div>
@@ -97,7 +97,7 @@
             <div class="criteria-row"><span>START LETTER</span><strong id="criteria-letter">A</strong></div>
             <div class="criteria-row"><span>WORD</span><strong>3+ LETTERS · ENGLISH · UNUSED</strong></div>
             <div class="criteria-row"><span>NEXT LETTER</span><strong id="criteria-chain">LAST LETTER OF YOUR WORD</strong></div>
-            <p class="criteria-note">Your last letter must start a word in a selected sector. Niche answers add range; Enter picks the farthest star.</p>
+            <p class="criteria-note">Uncommon, rare, and ultra-rare answers add range. Your last letter must still start a word in a selected sector.</p>
           </div>
           <label class="eyebrow word-label" for="word-input">TRANSMIT A WORD</label>
           <div class="input-wrap" id="input-wrap">
@@ -111,7 +111,7 @@
           </div>
           <p id="input-feedback" class="input-feedback" aria-live="polite">A word of 3+ letters opens the lane.</p>
           <button id="word-suggestion" class="word-suggestion" type="button" hidden>USE SUGGESTED SPELLING</button>
-          <div class="range-readout"><span class="eyebrow">EST. JUMP RANGE</span><strong id="range-value">— <small>LY</small></strong></div>
+          <div class="range-readout"><span class="range-description"><span class="eyebrow">EST. JUMP RANGE</span><small class="rarity-caption">NICHENESS / <b id="rarity-tier">—</b></small></span><strong id="range-value">— <small>LY</small></strong></div>
           <div class="word-stats"><span>LETTERS <b id="letter-count">00</b></span><span>RARE CELLS <b id="rare-count">00</b></span></div>
           <button id="jump-button" class="primary-button" type="button" disabled><span class="button-icon">↗</span><span>WARP TO STAR</span><span class="button-arrow">→</span></button>
           <p class="jump-hint">Click a star or press Enter for the farthest jump</p>
@@ -126,10 +126,19 @@
         <div class="modal-orbit" aria-hidden="true"><i></i><i></i><i></i><b>A</b></div>
         <p class="eyebrow modal-eyebrow"><span class="live-dot"></span> SIGNAL ACQUIRED / PILOT</p>
         <h2 id="start-title">The galaxy<br>is <em>unfinished.</em></h2>
-        <p class="modal-copy">Seven words. Seven jumps. Choose your sectors and flight mode, then connect the right letters to chart the stars.</p>
+        <p class="modal-copy">Seven words. Seven jumps. Choose your sectors and flight mode, or fly the shared daily prompt to chart today's stars.</p>
         <div class="start-brief"><span>FIRST LETTER</span><strong id="start-letter">—</strong><span>SECTOR ONE</span><b id="start-category">SPACE OBJECT</b></div>
+        <section class="daily-card" aria-label="Daily prompt">
+          <div class="daily-card-heading"><span class="eyebrow">DAILY SIGNAL</span><time id="daily-date"></time></div>
+          <div class="daily-card-prompt"><strong id="daily-category">—</strong><span>START WITH <b id="daily-letter">—</b></span></div>
+          <button id="daily-start" class="daily-start" type="button">FLY TODAY'S PROMPT <span>↗</span></button>
+        </section>
         <section class="mission-setup" aria-label="Mission settings">
           <div class="setup-heading"><span>SECTORS IN ROTATION</span><span id="category-selection-note">9 SELECTED</span></div>
+          <div class="category-tools" role="group" aria-label="Select categories">
+            <button id="select-all-categories" type="button">SELECT ALL</button>
+            <button id="deselect-all-categories" type="button">DESELECT ALL</button>
+          </div>
           <div class="category-picker" id="category-picker"></div>
           <div class="setup-heading timer-choice-heading"><span>CHOOSE YOUR FLIGHT MODE</span><span>7 JUMPS</span></div>
           <div class="mode-options" role="group" aria-label="Choose a flight mode">
@@ -161,7 +170,7 @@
         <h2 id="help-title">Chart your<br><em>own course.</em></h2>
         <div class="help-steps">
           <div><span class="step-number">01</span><p><b>Find your word.</b> Each sector gives you a category. Start with the glowing letter, use a real English word with at least three letters, and don't repeat a word. Words must be listed in that sector. If you misspell one by a letter, use the suggestion or press Enter to correct it.</p></div>
-          <div><span class="step-number">02</span><p><b>Charge the lane.</b> Longer words and rare letters stretch your range. Less-common category answers add a niche bonus. The next word begins with this word's last letter.</p></div>
+          <div><span class="step-number">02</span><p><b>Charge the lane.</b> Common answers add 0 LY, Uncommon +35, Rare +90, and Ultra-Rare +170. Longer words and rare letters stretch the range further. The next word begins with this word's last letter; the daily prompt and starfield are shared for the UTC day.</p></div>
           <div><span class="step-number">03</span><p><b>Choose a star.</b> Click a star inside the cyan range ring, or press Enter to warp to the farthest reachable one. Gold beacons are worth more. Make seven jumps to complete your constellation.</p></div>
           <div><span class="step-number">04</span><p><b>Choose your pace.</b> Hardcore gives you 15 seconds per turn, Regular 45, and Zen has no timer. Switching tabs pauses a running clock and records the switch.</p></div>
         </div>

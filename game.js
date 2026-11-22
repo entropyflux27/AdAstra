@@ -3,8 +3,12 @@
 
   const RARE_LETTERS = new Set("qzxjkvwy");
   const CASUAL_TRICKY_LETTERS = new Set("qxzj");
-  const NICHE_RANGE_BONUS = 155;
-  const NICHE_SCORE_BONUS = 45;
+  const RARITY_TIERS = {
+    common: { label: "COMMON", rangeBonus: 0, scoreBonus: 0, chargeBonus: 0 },
+    uncommon: { label: "UNCOMMON", rangeBonus: 35, scoreBonus: 10, chargeBonus: 6 },
+    rare: { label: "RARE", rangeBonus: 90, scoreBonus: 25, chargeBonus: 13 },
+    ultraRare: { label: "ULTRA-RARE", rangeBonus: 170, scoreBonus: 50, chargeBonus: 22 }
+  };
   const PROFILE_STORAGE_KEY = "astralchain.profile.v1";
   const THEME_STORAGE_KEY = "astralchain.theme.v1";
   const THEMES = new Set(["nebula", "starlight", "starship", "aurora", "cyberpunk", "simple", "ember"]);
@@ -37,7 +41,17 @@
     { name: "Sports", hint: "Games, teams, athletes, and competition.", words: "archery,arena,athlete,badminton,ball,baseball,basketball,bike,boxing,coach,competition,cricket,cup,cycling,defense,derby,diving,draw,fan,field,final,fitness,football,game,goal,golf,gym,gymnastics,hockey,home,inning,judo,karate,kick,league,marathon,match,medal,net,olympics,opponent,pass,pitch,player,playoff,pool,practice,quarter,race,record,referee,replay,ring,rodeo,rugby,runner,running,score,season,serve,skate,skating,ski,soccer,softball,sport,sprint,stadium,strike,surf,swim,swimming,team,tennis,throw,track,trophy,volleyball,walk,wrestling,yoga"}
   );
 
-  const KNOWN_WORDS = new Set(CATEGORIES.flatMap(category => category.words.split(",").map(word => word.trim().toLowerCase()).filter(Boolean)));
+  CATEGORIES.find(category => category.name === "Bible").words += ",abel,abigail,abimelech,abner,abraham,absalom,achaia,achish,adan,adonijah,ahab,ahaz,ahijah,ahimelech,ahithophel,alexandria,amalek,amariah,ammon,amos,ananias,andrew,anna,antioch,antipas,aquila,aram,asa,asher,azar,azariah,baal,barabbas,barnabas,bartholomew,baruch,bathsheba,beersheba,belial,belshazzar,benjamin,berea,bethany,bethsaida,boaz,caleb,capernaum,cephas,chalcedon,chloe,chorazin,corinth,cornelius,cush,dagon,damascus,darius,deborah,delilah,demas,denarius,dorcas,eber,elam,elisha,elkanah,emmaus,ephraim,ephesus,ephrath,esau,eunice,eutychus,eve,ezekiel,ezra,felix,festus,gad,galatia,gamaliel,gehenna,gennesaret,gethsemane,gideon,gomorrah,habakkuk,hagar,haggai,ham,hannah,hebron,hezekiah,horeb,hosea,hulda,hur,iconium,isaiah,ishmael,ithamar,jael,jairus,japheth,jared,jethro,jephthah,jeroboam,jeremiah,jezebel,joab,job,joel,joktan,jonah,jonathan,joppa,jordan,josephus,joshua,josiah,jotham,jubal,jubilee,judith,junia,kadesh,kedesh,kenan,keturah,kish,laban,lamech,lazarus,lebanon,leah,lois,lydia,maalon,malachi,manasseh,martha,matthias,melchizedek,meribah,meshach,micah,mordecai,naaman,nahum,naomi,nathan,nazareth,nebuchadnezzar,nehemiah,nicanor,nicodemus,nineveh,obadiah,onesimus,orpah,parthia,patmos,peniel,pentecost,philemon,phoebe,pilate,potiphar,priscilla,ptolemy,quirius,rebekah,rehoboam,rome,samaria,sapphira,seir,selah,shadrach,shechem,shiloh,silvanus,silas,simeon,sinai,sodom,tabitha,tamar,tarsus,terah,tirzah,titus,uriah,uz,zerubbabel,zacchaeus,zechariah,zephaniah,abomination,adultery,anointing,atonement,beatitude,blasphemy,confession,consecration,deliverance,discernment,dispensation,epistle,evangelist,forgiveness,hosanna,incarnation,iniquity,intercession,judgment,justification,leviticus,matthew,mediation,menorah,messianic,miracle,nazarene,offering,ordinance,penance,preacher,providence,repentance,righteousness,redemption,sanctuary,tabernacle,tithe,transfiguration,transgression,unleavened";
+  const bibleAnswers = CATEGORIES.find(category => category.name === "Bible");
+  bibleAnswers.words = bibleAnswers.words.replace(",adan,", ",").replace(",quirius,", ",quirinius,");
+  bibleAnswers.words += ",adonai,enoch";
+
+  const KNOWN_WORDS = new Set(CATEGORIES.flatMap(category => category.words.split(",").map(normalizeAnswer).filter(Boolean)));
+  const CATEGORY_WORD_COUNTS = new Map();
+  CATEGORIES.forEach(category => {
+    new Set(category.words.split(",").map(normalizeAnswer).filter(word => /^[a-z]{3,}$/.test(word)))
+      .forEach(word => CATEGORY_WORD_COUNTS.set(word, (CATEGORY_WORD_COUNTS.get(word) || 0) + 1));
+  });
   const STAR_TYPES = [
     { name: "Drifter", color: "#b8c5d5", multiplier: 1, chance: .57 },
     { name: "Pulsar", color: "#9b5de5", multiplier: 2, chance: .19 },
@@ -57,6 +71,7 @@
     helpModal: $("help-modal"), resultModal: $("result-modal"), jumpButton: $("jump-button"), feedback: $("input-feedback"),
     suggestion: $("word-suggestion"),
     chargeFill: $("charge-fill"), chargeValue: $("charge-value"), chargeLabel: $("charge-label"), range: $("range-value"),
+    rarity: $("rarity-tier"),
     letterCount: $("letter-count"), rareCount: $("rare-count"), yield: $("yield-value"), turn: $("turn-number"),
     orbitTurn: $("orbit-turn"), progress: $("progress-fill"), score: $("score-value"), chain: $("chain-list"),
     status: $("system-status"), coords: $("coordinates"), mapState: $("map-state"), destination: $("destination-status"),
@@ -74,7 +89,7 @@
     categoryOrder: [], selectedCategories: CATEGORIES, previewOpening: null, mode: "regular", timeLimit: 45, timerRemaining: 45,
     timerActive: false, timerPaused: false, tabHidden: false, tabSwitches: 0,
     lastTimerTick: 0, lastTimerDisplay: -1, timerNotice: "", timerNoticeTimer: null, timedOut: false,
-    chosenCategory: null, soundReady: false, profile: null, theme: "nebula", profileError: ""
+    chosenCategory: null, soundReady: false, profile: null, theme: "nebula", profileError: "", dailyChallenge: false
   };
   let rngState = 1;
   let resizeObserver;
@@ -84,6 +99,39 @@
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
+  }
+
+  function utcDateKey(date = new Date()) {
+    return date.toISOString().slice(0, 10);
+  }
+
+  function stableHash(value) {
+    let hash = 2166136261;
+    for (const character of value) {
+      hash ^= character.charCodeAt(0);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  }
+
+  function dailyOpening(date = utcDateKey()) {
+    const seed = stableHash(`astralchain:${date}`);
+    const category = CATEGORIES[seed % CATEGORIES.length];
+    const reachableStarts = new Set(CATEGORIES.flatMap(categoryWords).map(word => word[0]));
+    const letters = [...new Set(categoryWords(category)
+      .filter(word => !CASUAL_TRICKY_LETTERS.has(word[0])
+        && !CASUAL_TRICKY_LETTERS.has(word.slice(-1))
+        && reachableStarts.has(word.slice(-1)))
+      .map(word => word[0]))].sort();
+    const letter = letters[stableHash(`${date}:letter`) % Math.max(letters.length, 1)] || "a";
+    return { category, letter, date, seed: 1000 + (seed % 9000) };
+  }
+
+  function renderDailyPrompt() {
+    const opening = dailyOpening();
+    $("daily-date").textContent = `UTC / ${opening.date}`;
+    $("daily-category").textContent = opening.category.name.toUpperCase();
+    $("daily-letter").textContent = opening.letter.toUpperCase();
   }
 
   function dayCountLabel(count) {
@@ -195,6 +243,7 @@
       button.dataset.categoryName = category.name;
       button.textContent = category.name;
       button.addEventListener("click", () => {
+        state.dailyChallenge = false;
         const selected = state.selectedCategories.includes(category);
         state.selectedCategories = selected
           ? state.selectedCategories.filter(item => item !== category)
@@ -203,6 +252,18 @@
         savePreferences();
       });
       picker.append(button);
+    });
+    $("select-all-categories").addEventListener("click", () => {
+      state.dailyChallenge = false;
+      state.selectedCategories = [...CATEGORIES];
+      updateSetupOptions(true);
+      savePreferences();
+    });
+    $("deselect-all-categories").addEventListener("click", () => {
+      state.dailyChallenge = false;
+      state.selectedCategories = [];
+      updateSetupOptions(false);
+      savePreferences();
     });
     document.querySelectorAll("[data-mode-choice]").forEach(button => {
       button.addEventListener("click", () => {
@@ -213,6 +274,7 @@
       });
     });
     updateSetupOptions(true);
+    renderDailyPrompt();
   }
 
   function updateSetupOptions(refreshOpening = false) {
@@ -286,6 +348,12 @@
     $("criteria-chain").textContent = state.mode === "hardcore"
       ? "NEXT WORD STARTS WITH LAST LETTER"
       : "AVOID Q · X · Z · J ENDINGS";
+    updateMapContext();
+  }
+
+  function updateMapContext() {
+    $("map-context").textContent = "GALACTIC PLANE";
+    $("map-number").textContent = state.dailyChallenge ? "DAILY / 01" : "MAP 01 / 01";
   }
 
   function tickTimer(time) {
@@ -435,9 +503,22 @@
   }
 
   function categoryWords(category) {
-    return category.words.split(",")
-      .map(word => word.trim().toLowerCase())
-      .filter(word => /^[a-z]{3,}$/.test(word));
+    return [...new Set(category.words.split(",")
+      .map(normalizeAnswer)
+      .filter(word => /^[a-z]{3,}$/.test(word)))];
+  }
+
+  function normalizeAnswer(answer) {
+    return answer.normalize("NFKD").toLowerCase().replace(/[^a-z]/g, "");
+  }
+
+  function nichenessFor(word) {
+    if (EVERYDAY_WORDS.has(word)) return RARITY_TIERS.common;
+    const categoryCount = CATEGORY_WORD_COUNTS.get(word) || 1;
+    const rareLetters = [...word].filter(letter => RARE_LETTERS.has(letter)).length;
+    if (word.length >= 9 || rareLetters >= 2) return RARITY_TIERS.ultraRare;
+    if (rareLetters > 0 || (categoryCount === 1 && word.length >= 6)) return RARITY_TIERS.rare;
+    return RARITY_TIERS.uncommon;
   }
 
   function oneEditApart(first, second) {
@@ -506,6 +587,12 @@
   }
 
   function refreshOpeningPreview() {
+    if (state.dailyChallenge) {
+      state.previewOpening = dailyOpening();
+      ui.startLetter.textContent = state.previewOpening.letter.toUpperCase();
+      $("start-category").textContent = state.previewOpening.category.name.toUpperCase();
+      return;
+    }
     if (!state.selectedCategories.length) {
       state.previewOpening = null;
       ui.startLetter.textContent = "—";
@@ -530,7 +617,8 @@
   }
 
   function initializeVoyage() {
-    state.seed = Math.floor(Math.random() * 9000) + 1000;
+    const daily = state.dailyChallenge ? dailyOpening() : null;
+    state.seed = daily ? daily.seed : Math.floor(Math.random() * 9000) + 1000;
     state.turn = 0;
     state.score = 0;
     state.chain = [];
@@ -558,9 +646,9 @@
     state.timerNotice = "";
     window.clearTimeout(state.timerNoticeTimer);
     makeStarfield();
-    const opening = state.previewOpening && state.selectedCategories.includes(state.previewOpening.category)
+    const opening = daily || (state.previewOpening && state.selectedCategories.includes(state.previewOpening.category)
       ? state.previewOpening
-      : chooseStart();
+      : chooseStart());
     ui.startLetter.textContent = opening.letter.toUpperCase();
     state.requiredLetter = ui.startLetter.textContent.toLowerCase();
     state.categoryOrder[0] = opening.category;
@@ -614,13 +702,14 @@
     const letters = word.toLowerCase().replace(/[^a-z]/g, "");
     const rare = [...letters].filter(letter => RARE_LETTERS.has(letter)).length;
     const unique = new Set(letters).size;
-    const niche = letters.length > 0 && !EVERYDAY_WORDS.has(letters);
+    const tier = letters.length ? nichenessFor(letters) : RARITY_TIERS.common;
     return {
       rare,
       unique,
-      niche,
-      range: Math.min(650, 86 + letters.length * 22 + rare * 34 + unique * 5 + (niche ? NICHE_RANGE_BONUS : 0)),
-      charge: Math.min(100, Math.round(letters.length * 7.5 + rare * 11 + (niche ? 16 : 0)))
+      tier,
+      niche: tier !== RARITY_TIERS.common,
+      range: Math.min(650, 86 + letters.length * 22 + rare * 34 + unique * 5 + tier.rangeBonus),
+      charge: Math.min(100, Math.round(letters.length * 7.5 + rare * 11 + tier.chargeBonus))
     };
   }
 
@@ -647,14 +736,15 @@
     if (state.turn < 6 && !hasNextWord) {
       return { valid: false, message: "Choose a word ending with a letter used by one of your selected sectors.", kind: "warning" };
     }
-    const niche = !EVERYDAY_WORDS.has(word);
+    const tier = nichenessFor(word);
     return {
       valid: true,
-      message: niche
-        ? `${category.name} recognized · niche answer +${NICHE_RANGE_BONUS} LY.`
-        : `${category.name} recognized. Plot your destination.`,
+      message: tier.rangeBonus
+        ? `${category.name} recognized · ${tier.label.toLowerCase()} answer +${tier.rangeBonus} LY.`
+        : `${category.name} recognized · common answer.`,
       kind: "valid",
       word,
+      rarity: tier.label,
       recognized: true
     };
   }
@@ -668,8 +758,8 @@
   }
 
   function scoreFor(word, star) {
-    const { rare, niche } = rangeFor(word);
-    const wordValue = word.length * 12 + rare * 18 + (niche ? NICHE_SCORE_BONUS : 0);
+    const { rare, tier } = rangeFor(word);
+    const wordValue = word.length * 12 + rare * 18 + tier.scoreBonus;
     return Math.round((wordValue + 30) * star.multiplier);
   }
 
@@ -690,6 +780,8 @@
     const clean = ui.input.value.trim().toLowerCase();
     const result = clean ? validWord(clean) : null;
     const stats = rangeFor(clean);
+    ui.rarity.textContent = clean ? `${stats.tier.label} +${stats.tier.rangeBonus} LY` : "—";
+    ui.rarity.dataset.rarity = clean ? stats.tier.label.toLowerCase().replace(/[^a-z]+/g, "-") : "";
     ui.letterCount.textContent = String(clean.length).padStart(2, "0");
     ui.rareCount.textContent = String(stats.rare).padStart(2, "0");
     ui.chargeValue.textContent = `${String(stats.charge).padStart(2, "0")}%`;
@@ -820,10 +912,10 @@
     const word = state.preview.word;
     const points = scoreFor(word, destination);
     const start = state.currentStar;
-    const { rare, niche } = rangeFor(word);
+    const { rare, niche, tier } = rangeFor(word);
     const entry = {
       word, points, letter: word.slice(-1), star: destination,
-      multiplier: destination.multiplier, rare, niche, type: destination.type
+      multiplier: destination.multiplier, rare, niche, rarity: tier.label, type: destination.type
     };
     destination.claimed = true;
     destination.claimTurn = state.turn;
@@ -1286,6 +1378,22 @@
     window.setTimeout(() => ripple.remove(), 600);
   }
 
+  function launchVoyage(daily = false) {
+    state.dailyChallenge = daily;
+    if (daily) state.selectedCategories = [...CATEGORIES];
+    updateSetupOptions(true);
+    initializeVoyage();
+    setupAudio();
+    state.started = true;
+    beginTurnTimer();
+    state.previewOpening = null;
+    setModal(ui.startModal, false);
+    ui.input.focus({ preventScroll: true });
+    ui.status.textContent = "RELAY ONLINE";
+    playTone(660, .13, "sine", .025);
+    playTone(880, .2, "sine", .02, .08);
+  }
+
   function bindEvents() {
     ui.input.addEventListener("input", () => {
       if (!state.started || state.animatingJump) return;
@@ -1333,18 +1441,8 @@
       if (!state.targetStar && state.preview && previous) showToast("Choose a star inside the cyan range rings.");
     });
     ui.jumpButton.addEventListener("click", plotJump);
-    ui.startButton.addEventListener("click", () => {
-      initializeVoyage();
-      setupAudio();
-      state.started = true;
-      beginTurnTimer();
-      state.previewOpening = null;
-      setModal(ui.startModal, false);
-      ui.input.focus({ preventScroll: true });
-      ui.status.textContent = "RELAY ONLINE";
-      playTone(660, .13, "sine", .025);
-      playTone(880, .2, "sine", .02, .08);
-    });
+    ui.startButton.addEventListener("click", () => launchVoyage());
+    $("daily-start").addEventListener("click", () => launchVoyage(true));
     $("help-open").addEventListener("click", () => setModal(ui.helpModal, true));
     $("start-help").addEventListener("click", () => setModal(ui.helpModal, true));
     $("profile-open").addEventListener("click", () => {

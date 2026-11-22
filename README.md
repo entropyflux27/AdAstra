@@ -1,6 +1,6 @@
 # AstralChain
 
-AstralChain is a static browser game. It uses only `index.html`, `style.css`, and `game.js`; there is no frontend build step or runtime server. The game can be hosted on GitHub Pages.
+AstralChain is a static browser game with a shared daily prompt and a consistent galaxy map. It uses only `index.html`, `style.css`, and `game.js`; there is no frontend build step or runtime server. The game can be hosted on GitHub Pages.
 
 ## Publish on GitHub Pages
 
