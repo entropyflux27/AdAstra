@@ -5,6 +5,11 @@
   const PROFILE_STORAGE_KEY = "astralchain.profile.v1";
   const THEME_STORAGE_KEY = "astralchain.theme.v1";
   const THEMES = new Set(["nebula", "starlight", "starship", "aurora"]);
+  const MODES = {
+    hardcore: { name: "Hardcore", timeLimit: 15 },
+    regular: { name: "Regular", timeLimit: 45 },
+    zen: { name: "Zen", timeLimit: null }
+  };
   const CATEGORIES = [
     { name: "Space object", hint: "Things that drift through the dark.", words: "asteroid,comet,moon,planet,star,nebula,pulsar,quasar,galaxy,meteor,blackhole,cosmos,asterism,supernova,satellite,orbit,rocket,universe,exoplanet,redgiant,white dwarf,dwarfstar,blackdwarf,magnetar,blazar,cluster,interstellar,space,celestial,void,solarsystem,moonlet,ring,icegiant,gasgiant,crater,flare,aurora,moon,earth,sun,venus,mars,jupiter,saturn,uranus,neptune,pluto,phobos,deimos,europa,titan,io,enceladus,ceres,eris,haumea,makemake,moon,starfield" },
     { name: "Animal", hint: "Four legs, fins, feathers, or fangs.", words: "aardvark,ant,ape,bat,bear,beaver,bison,camel,cat,cheetah,chicken,cobra,cow,coyote,crab,crow,deer,dog,dolphin,donkey,dragonfly,duck,eagle,elephant,elk,emu,ferret,finch,fish,fox,frog,gazelle,gecko,gerbil,giraffe,goat,goose,hamster,hare,hawk,hedgehog,heron,hippo,horse,hummingbird,hyena,iguana,jackal,jaguar,jellyfish,kangaroo,koala,lemur,leopard,lion,lizard,llama,lobster,lynx,manatee,marten,meerkat,mink,moose,mouse,mule,newt,octopus,otter,owl,ox,oyster,panda,panther,parrot,peacock,penguin,pig,pigeon,pike,platypus,porcupine,quail,raccoon,rat,raven,reindeer,rhino,robin,salmon,seal,shark,sheep,skunk,sloth,snake,sparrow,squid,squirrel,starfish,stork,swan,tapir,tiger,toad,toucan,trout,tuna,turkey,turtle,walrus,wasp,weasel,whale,wolf,wombat,wren,yak,zebra" },
@@ -53,7 +58,7 @@
     submittedWord: "", charging: false, started: false, ended: false, muted: false, audio: null,
     cameraX: 0, cameraY: 0, cameraTargetX: 0, cameraTargetY: 0, zoom: .58, zoomTarget: .58, shake: 0, lastTime: 0,
     width: 0, height: 0, dpr: 1, toastTimer: null, animatingJump: false, beam: null,
-    categoryOrder: [], selectedCategories: CATEGORIES, previewOpening: null, timeLimit: 45, timerRemaining: 45,
+    categoryOrder: [], selectedCategories: CATEGORIES, previewOpening: null, mode: "regular", timeLimit: 45, timerRemaining: 45,
     timerActive: false, timerPaused: false, tabHidden: false, tabSwitches: 0,
     lastTimerTick: 0, lastTimerDisplay: -1, timerNotice: "", timerNoticeTimer: null, timedOut: false,
     chosenCategory: null, soundReady: false, profile: null, theme: "nebula", profileError: ""
@@ -160,7 +165,9 @@
         if (Array.isArray(preferences.categories)) {
           state.selectedCategories = CATEGORIES.filter(category => preferences.categories.includes(category.name));
         }
-        if ([30, 45, 60].includes(Number(preferences.timeLimit))) state.timeLimit = Number(preferences.timeLimit);
+        if (Object.hasOwn(MODES, preferences.mode)) state.mode = preferences.mode;
+        else if (Number(preferences.timeLimit) === 30) state.mode = "hardcore";
+        state.timeLimit = MODES[state.mode].timeLimit;
       }
     } catch (error) {
       $("setup-feedback").textContent = "Could not read mission settings. Defaults are ready.";
@@ -184,9 +191,10 @@
       });
       picker.append(button);
     });
-    document.querySelectorAll("[data-time-choice]").forEach(button => {
+    document.querySelectorAll("[data-mode-choice]").forEach(button => {
       button.addEventListener("click", () => {
-        state.timeLimit = Number(button.dataset.timeChoice);
+        state.mode = button.dataset.modeChoice;
+        state.timeLimit = MODES[state.mode].timeLimit;
         updateSetupOptions();
         savePreferences();
       });
@@ -200,15 +208,19 @@
         state.selectedCategories.some(category => category.name === button.dataset.categoryName)
       ));
     });
-    document.querySelectorAll("[data-time-choice]").forEach(button => {
-      button.setAttribute("aria-pressed", String(Number(button.dataset.timeChoice) === state.timeLimit));
+    document.querySelectorAll("[data-mode-choice]").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.modeChoice === state.mode));
     });
     $("category-selection-note").textContent = `${state.selectedCategories.length} SELECTED`;
     $("setup-feedback").textContent = state.selectedCategories.length
-      ? `${state.timeLimit} seconds each turn. Switching tabs pauses the clock and records the switch.`
+      ? state.mode === "zen"
+        ? "Zen: no clock and no timeout. Switching tabs is still recorded."
+        : `${MODES[state.mode].name}: ${state.timeLimit} seconds per turn. Switching tabs pauses the clock and records the switch.`
       : "Choose at least one sector to begin.";
     $("start-button").disabled = state.selectedCategories.length === 0;
-    ui.timerValue.textContent = String(state.timeLimit).padStart(2, "0");
+    ui.timerValue.textContent = state.mode === "zen" ? "∞" : String(state.timeLimit).padStart(2, "0");
+    $("timer-unit").textContent = state.mode === "zen" ? "NO LIMIT" : "SEC";
+    $("timer-mode-label").textContent = state.mode === "zen" ? "ZEN / NO LIMIT" : `${state.mode.toUpperCase()} MODE`;
     ui.timerFill.style.width = "100%";
     if (refreshOpening) refreshOpeningPreview();
   }
@@ -217,7 +229,7 @@
     try {
       localStorage.setItem("astralchain.preferences.v1", JSON.stringify({
         categories: state.selectedCategories.map(category => category.name),
-        timeLimit: state.timeLimit
+        mode: state.mode
       }));
     } catch (error) {
       $("setup-feedback").textContent = "Settings changed for this voyage, but browser storage is unavailable.";
@@ -225,29 +237,39 @@
   }
 
   function updateTimerHud() {
-    const seconds = Math.max(0, Math.ceil(state.timerRemaining));
+    const seconds = state.mode === "zen" ? null : Math.max(0, Math.ceil(state.timerRemaining));
+    const display = seconds === null ? "∞" : String(seconds).padStart(2, "0");
     if (seconds !== state.lastTimerDisplay) {
       state.lastTimerDisplay = seconds;
-      ui.timerValue.textContent = String(seconds).padStart(2, "0");
-      ui.timerFill.style.width = `${Math.max(0, state.timerRemaining / state.timeLimit * 100)}%`;
+      ui.timerValue.textContent = display;
+      ui.timerFill.style.width = seconds === null ? "100%" : `${Math.max(0, state.timerRemaining / state.timeLimit * 100)}%`;
     }
-    ui.timerHud.classList.toggle("timer-warning", seconds <= 10 && state.timerActive);
+    $("timer-unit").textContent = state.mode === "zen" ? "NO LIMIT" : "SEC";
+    ui.timerHud.classList.toggle("timer-warning", seconds !== null && seconds <= 10 && state.timerActive);
+    $("timer-mode-label").textContent = state.mode === "zen" ? "ZEN / NO LIMIT" : `${state.mode.toUpperCase()} MODE`;
     ui.tabSwitchCount.textContent = `${state.tabSwitches} TAB SWITCH${state.tabSwitches === 1 ? "" : "ES"}`;
     ui.timerStatus.textContent = state.timerPaused ? "PAUSED ON TAB SWITCH"
       : state.timerNotice || (state.timerActive ? "CLOCK IS RUNNING"
         : state.ended ? state.timedOut ? "TIME SIGNAL LOST" : "VOYAGE COMPLETE"
           : state.animatingJump ? "CLOCK HELD DURING WARP"
-            : state.started ? "NEXT TURN LOADING" : "CLOCK STARTS ON LAUNCH");
+            : state.mode === "zen" ? "TAKE ALL THE TIME YOU NEED"
+              : state.started ? "NEXT TURN LOADING" : "CLOCK STARTS ON LAUNCH");
   }
 
   function beginTurnTimer() {
-    state.timerRemaining = state.timeLimit;
+    state.timerRemaining = state.timeLimit || 0;
     state.lastTimerTick = performance.now();
     state.lastTimerDisplay = -1;
-    state.timerActive = true;
+    state.timerActive = state.mode !== "zen";
     state.timerPaused = false;
     state.timerNotice = "";
     updateTimerHud();
+  }
+
+  function updateWordCriteria() {
+    const category = state.categoryOrder[state.turn];
+    $("criteria-category").textContent = category ? category.name.toUpperCase() : "NO ACTIVE SECTOR";
+    $("criteria-letter").textContent = state.requiredLetter ? state.requiredLetter.toUpperCase() : "—";
   }
 
   function tickTimer(time) {
@@ -451,7 +473,7 @@
     state.tabSwitches = 0;
     state.lastTimerTick = 0;
     state.lastTimerDisplay = -1;
-    state.timerRemaining = state.timeLimit;
+    state.timerRemaining = state.timeLimit || 0;
     state.timedOut = false;
     state.timerNotice = "";
     window.clearTimeout(state.timerNoticeTimer);
@@ -467,6 +489,7 @@
     $("start-category").textContent = opening.category.name.toUpperCase();
     ui.category.textContent = opening.category.name;
     ui.hint.textContent = opening.category.hint;
+    updateWordCriteria();
     updateProgress();
     renderChain();
     updateInput();
@@ -740,6 +763,7 @@
         const category = state.categoryOrder[state.turn];
         ui.category.textContent = category.name;
         ui.hint.textContent = category.hint;
+        updateWordCriteria();
         ui.status.textContent = "RELAY ONLINE";
         updateProgress();
         updateInput();
