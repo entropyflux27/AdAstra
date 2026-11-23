@@ -3,6 +3,7 @@
 
   const RARE_LETTERS = new Set("qzxjkvwy");
   const CASUAL_TRICKY_LETTERS = new Set("qxzj");
+  const DIGIT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
   const RARITY_TIERS = {
     common: { label: "COMMON", rangeBonus: 0, scoreBonus: 0, chargeBonus: 0 },
     uncommon: { label: "UNCOMMON", rangeBonus: 35, scoreBonus: 10, chargeBonus: 6 },
@@ -10,44 +11,126 @@
     ultraRare: { label: "ULTRA-RARE", rangeBonus: 170, scoreBonus: 50, chargeBonus: 22 }
   };
   const PROFILE_STORAGE_KEY = "astralchain.profile.v1";
+  const PROGRESS_STORAGE_KEY = "astralchain.progress.v1";
   const THEME_STORAGE_KEY = "astralchain.theme.v1";
-  const THEMES = new Set(["nebula", "starlight", "starship", "aurora", "cyberpunk", "simple", "ember"]);
+  const THEMES = new Set(["nebula", "starlight", "starship", "aurora", "cyberpunk", "ember", "futurist"]);
   const MODES = {
     hardcore: { name: "Hardcore", timeLimit: 15 },
     regular: { name: "Regular", timeLimit: 45 },
     zen: { name: "Zen", timeLimit: null }
   };
-  const CATEGORIES = [
-    { name: "Space object", hint: "Things that drift through the dark.", words: "asteroid,comet,moon,planet,star,nebula,pulsar,quasar,galaxy,meteor,blackhole,cosmos,asterism,supernova,satellite,orbit,rocket,universe,exoplanet,redgiant,white dwarf,dwarfstar,blackdwarf,magnetar,blazar,cluster,interstellar,space,celestial,void,solarsystem,moonlet,ring,icegiant,gasgiant,crater,flare,aurora,moon,earth,sun,venus,mars,jupiter,saturn,uranus,neptune,pluto,phobos,deimos,europa,titan,io,enceladus,ceres,eris,haumea,makemake,moon,starfield" },
-    { name: "Animal", hint: "Four legs, fins, feathers, or fangs.", words: "aardvark,ant,ape,bat,bear,beaver,bison,camel,cat,cheetah,chicken,cobra,cow,coyote,crab,crow,deer,dog,dolphin,donkey,dragonfly,duck,eagle,elephant,elk,emu,ferret,finch,fish,fox,frog,gazelle,gecko,gerbil,giraffe,goat,goose,hamster,hare,hawk,hedgehog,heron,hippo,horse,hummingbird,hyena,iguana,jackal,jaguar,jellyfish,kangaroo,koala,lemur,leopard,lion,lizard,llama,lobster,lynx,manatee,marten,meerkat,mink,moose,mouse,mule,newt,octopus,otter,owl,ox,oyster,panda,panther,parrot,peacock,penguin,pig,pigeon,pike,platypus,porcupine,quail,raccoon,rat,raven,reindeer,rhino,robin,salmon,seal,shark,sheep,skunk,sloth,snake,sparrow,squid,squirrel,starfish,stork,swan,tapir,tiger,toad,toucan,trout,tuna,turkey,turtle,walrus,wasp,weasel,whale,wolf,wombat,wren,yak,zebra" },
-    { name: "Action verb", hint: "A thing someone can do.", words: "act,admire,arrive,ask,balance,beam,bend,bite,blaze,blink,blow,boil,bounce,breathe,build,burn,burst,call,carry,catch,change,charge,choose,climb,close,combine,create,crush,cry,dance,dash,decide,deliver,discover,dive,draw,drift,drive,drop,earn,eat,echo,explore,fall,feed,feel,find,fly,follow,freeze,glow,grab,grin,grow,guard,guess,help,hide,hit,hope,imagine,inspect,jog,jump,keep,kick,knit,know,laugh,launch,learn,leave,lift,listen,look,lose,make,measure,meet,melt,move,name,notice,open,paint,pass,play,point,ponder,press,pull,push,question,reach,read,remember,rest,ride,roar,roll,run,save,search,see,shine,shiver,shoot,shout,sing,sit,sleep,smile,snap,speak,spin,sprint,squash,stand,stare,stay,study,swim,talk,teach,think,throw,touch,travel,try,turn,unite,vanish,visit,wait,walk,wander,watch,wave,whisper,win,write,yawn,zoom" },
-    { name: "Element / material", hint: "What the universe is made of.", words: "air,alabaster,aluminum,amber,amethyst,ash,brass,bronze,carbon,ceramic,chalk,chrome,clay,coal,cobalt,copper,crystal,diamond,earth,emerald,energy,fabric,flint,foam,glass,gold,granite,graphite,gravel,helium,holmium,ice,iron,jade,lead,leather,marble,mercury,mica,milk,mist,neon,nickel,nylon,obsidian,oil,oxygen,paper,pearl,plasma,plastic,platinum,quartz,quicksilver,resin,rubber,ruby,salt,sand,sapphire,satin,silk,silver,smoke,soil,steel,stone,sulfur,tin,titanium,velvet,water,wax,wood,wool,zinc,zircon,alloy,basalt,brine,cement,concrete,coral,diamond,dust,granite,lava,limestone,magnesium,magnetite,opal,pewter,sapphire,slate,soap,steam,straw" },
-    { name: "Emotion", hint: "A feeling with its own gravity.", words: "admiration,affection,agony,amazement,anger,anguish,annoyance,anticipation,anxiety,awe,bliss,boredom,calm,cheer,comfort,compassion,confidence,confusion,contentment,courage,curiosity,delight,despair,disgust,doubt,dread,ecstasy,embarrassment,empathy,envy,euphoria,excitement,fear,frustration,gratitude,grief,guilt,happiness,hope,humility,hurt,impatience,insecurity,irritation,jealousy,joy,kindness,loneliness,love,melancholy,mercy,mirth,nostalgia,optimism,panic,passion,peace,pity,pride,rage,relief,remorse,respect,sadness,satisfaction,shame,shock,sorrow,surprise,sympathy,tenderness,terror,trust,unease,vanity,warmth,wonder,yearning,zest" },
-    { name: "Mythology", hint: "Legends from worlds beyond.", words: "achilles,adonis,aphrodite,apollo,ares,artemis,athena,atlas,cerberus,centaur,chimera,cronus,cyclops,demeter,dionysus,dragon,echo,eros,fairy,fenrir,freya,ganesha,griffin, hades,hecate,hera,hercules,hermes,horus,hydra,icarus,isis,juno,jupiter,kraken,krishna,loki,medusa,mermaid,minerva,minotaur,morpheus,muse,narcissus,neptune,nymph,odin,ogre,olympus,osiris,pegasus,persephone,phoenix,poseidon,poseidon,ra,selene,sphinx,thor,triton,unicorn,uranus,venus,vulcan,zeus,witch,wyvern,yeti,zephyr,avalon,elf,faun,gnome,gremlin,leprechaun,naiad,oracle,orc,pan,phoebe,quetzalcoatl,satyr,siren,spirit,titan,valkyrie,werewolf" },
-    { name: "Food / drink", hint: "A little fuel for the long voyage.", words: "acai,almond,apple,apricot,artichoke,avocado,bacon,bagel,banana,barley,basil,bean,beef,beer,beet,biscuit,blueberry,bread,broccoli,broth,butter,cabbage,cake,candy,carrot,cashew,celery,cheese,cherry,chicken,chili,chocolate,cinnamon,coconut,coffee,cookie,corn,crab,cream,cucumber,curry,date,donut,duck,dumpling,egg,fig,fish,flour,garlic,ginger,grape,grapefruit,guava,honey,icecream,jam,juice,kale,kebab,kiwi,lemon,lentil,lettuce,lime,lobster,mango,maple,melon,milk,mint,muffin,mushroom,noodle,oat,olive,onion,orange,oyster,pancake,pasta,peach,peanut,pear,pepper,pickle,pie,pineapple,pizza,plum,pomegranate,popcorn,potato,pumpkin,quinoa,radish,raisin,raspberry,rice,salad,salsa,salmon,salt,sandwich,sardine,sausage,soup,spinach,squash,stew,strawberry,sugar,sushi,tea,toast,tomato,truffle,tuna,vanilla,waffle,walnut,watermelon,wine,yam,yogurt,zucchini" },
-    { name: "Geography", hint: "Landmarks, landscapes, and places on Earth.", words: "africa,alaska,albania,algeria,amazon,america,andes,angola,antarctica,argentina,arizona,asia,atlantic,australia,austria,bahamas,bali,bangladesh,barcelona,beach,berlin,bhutan,bolivia,border,boston,brazil,brooklyn,brunei,brussels,bulgaria,cairo,california,canada,canal,canyon,capital,caribbean,carpathians,casablanca,caspian,cave,central,channel,chile,china,city,cliff,colombia,colorado,continent,copenhagen,country,cove,cuba,cyprus,damascus,delta,denmark,desert,detroit,dhaka,divide,dubai,dublin,dunes,ecuador,egypt,england,estonia,ethiopia,europe,everest,fiji,finland,florida,forest,france,frankfurt,gabon,galway,georgia,germany,glacier,glendale,gobi,grandcanyon,greece,greenland,guatemala,guinea,gulf,guyana,hamburg,hanoi,harbor,havana,helsinki,himalaya,holland,honduras,hongkong,horizon,hudson,hungary,iceland,india,indonesia,indus,iran,iraq,ireland,island,israel,istanbul,italy,jakarta,jamaica,japan,jerusalem,jordan,kabul,kansas,kathmandu,kenya,khartoum,kilimanjaro,kingston,korea,kuala,labrador,lake,landmark,laos,latvia,lebanon,liberia,libya,lima,london,louisiana,luxembourg,madrid,malawi,malaysia,maldives,mali,manila,map,marseille,mediterranean,mexico,miami,michigan,milan,minsk,mississippi,monaco,mongolia,montana,montreal,morocco,moscow,mountain,mumbai,munich,museum,nairobi,namibia,naples,nashville,nepal,netherlands,nevada,newdelhi,newyork,nicaragua,nile,norway,norwich,oasis,oakland,ocean,ohio,oman,ontario,oregon,osaka,oslo,ottawa,pacific,pakistan,panama,paraguay,paris,park,pennsylvania,peru,philippines,phoenix,poland,portugal,prague,quebec,quito,raleigh,reef,region,rhodeisland,river,rome,romania,russia,rwanda,sahara,saltlake,sanfrancisco,santiago,savanna,scotland,seattle,serbia,shore,siberia,singapore,slovakia,slovenia,somalia,southamerica,spain,springfield,steppe,stockholm,strait,sudan,sweden,switzerland,sydney,syria,taipei,tanzania,thailand,tibet,tokyo,toronto,tunisia,turkey,uganda,ukraine,valley,vancouver,venezuela,venice,vienna,vietnam,volcano,wales,waterfall,wyoming,yemen,york,yukon,zambia,zanzibar,zimbabwe" },
-    { name: "Weaponry", hint: "Legendary arms and defensive gear.", words: "arrow,arsenal,axe,bayonet,blade,blaster,bolas,bolt,bomb,bow,boomerang,bullet,cannon,carbine,catapult,chainmail,club, crossbow,dagger,dart,dirk,grenade,halberd,harpoon,javelin,katana,knife,lance,mace,machete,maul,mine,missile,mortar,musket,pike,pistol,quarterstaff,quiver,rapier,rifle,rocket,saber,sabre,scimitar,shield,shotgun,sling,spear,staff,stiletto,sword,tank,torpedo,trident,wand,warhammer,whip"}
+  const answerLists = globalThis.ADASTRA_ANSWER_LISTS;
+  if (!answerLists || Object.keys(answerLists).length !== 15) {
+    throw new Error("Category answer lists did not load. Check the category scripts in index.html.");
+  }
+  const FREE_CATEGORIES = [
+    { name: "Space", hint: "Things that drift through the dark.", words: answerLists["Space object"].join(",") },
+    { name: "Animal", hint: "Four legs, fins, feathers, or fangs.", words: answerLists["Animal"].join(",") },
+    { name: "Action verb", hint: "A thing someone can do.", words: answerLists["Action verb"].join(",") },
+    { name: "Element / material", hint: "What the universe is made of.", words: answerLists["Element / material"].join(",") },
+    { name: "Food / drink", hint: "A little fuel for the long voyage.", words: answerLists["Food / drink"].join(",") },
+    { name: "Geography", hint: "Landmarks, landscapes, and places on Earth.", words: answerLists["Geography"].join(",") },
+    { name: "Bible", hint: "People, places, and ideas from the Bible.", words: answerLists["Bible"].join(",") },
+    { name: "Technology", hint: "Devices, software, and digital ideas.", words: answerLists["Technology"].join(",") },
+    { name: "Music", hint: "Songs, instruments, composers, and groups.", words: answerLists["Music"].join(",") },
+    { name: "Sports", hint: "Games, teams, athletes, and competition.", words: answerLists["Sports"].join(",") }
   ];
-  CATEGORIES[0].words += ",wormhole,xray,xrayburst,xraystar,yellowdwarf,yellowgiant,youngstar,zodiac,zodiacal";
-  CATEGORIES[6].words += ",eclair,edamame,eel,eggplant,elderberry,endive,enchilada,empanada,espresso,escargot";
-  CATEGORIES[1].words += ",xenopus,xerus";
-  CATEGORIES[7].words += ",xalapa,xian";
-  CATEGORIES[8].words += ",epee,estoc,naginata,onager,uzi,voulge,xiphos,yari,zweihander";
-  CATEGORIES.push(
-    { name: "Gaming", hint: "Video games, tabletop games, and play.", words: "arcade,avatar,battle,bingo,boss,button,campaign,card,character,chess,checkpoint,controller,console,coop,craft,quest,creature,critical,damage,dice,dungeon,emulator,experience,fantasy,fighter,final,fire,game,gamer,gaming,glitch,goal,grind,guide,guild,healer,hero,indie,inventory,item,joystick,level,loot,magic,match,maze,mechanic,mission,multiplayer,npc,online,party,patch,platform,player,power,puzzle,raid,rank,retro,respawn,reward,rpg,save,score,season,server,session,shield,skill,skin,speedrun,spell,splitscreen,stage,strategy,stream,table,team,texture,tile,token,turn,tutorial,update,video,victory,virtual,voice,weapon,win,wizard,world,xp"},
-    { name: "Bible", hint: "People, places, and ideas from the Bible.", words: "aaron,abraham,adam,advent,altar,amen,angel,apostle,ark,baptism,bethlehem,bible,blessing,calvary,canaan,cain,church,covenant,creation,david,disciple,eden,egypt,elijah,esther,exodus,faith,galilee,genesis,goliath,gospel,grace,heaven,isaac,isaiah,israel,jacob,james,jericho,jerusalem,jesus,john,joseph,judah,judas,king,leah,levi,lot,luke,mark,mary,matthew,mercy,miriam,moses,noah,parable,passover,paul,peter,pharaoh,philip,prayer,prophet,psalm,redemption,resurrection,ruth,sabbath,salvation,samson,samuel,sarah,satan,scripture,sermon,shepherd,sin,solomon,spirit,temple,testament,thomas,timothy,tribe,truth,verse,wisdom,worship,zion"},
-    { name: "Technology", hint: "Devices, software, and digital ideas.", words: "algorithm,app,application,backup,battery,blog,bluetooth,bot,browser,byte,cable,cache,call, camera,chip,cloud,code,computer,connection,console,cursor,cyber,data,database,desktop,digital,display,domain,download,drive,email,emoji,engine,ethernet,file,filter,firewall,folder,format,forum,game,gadget,gigabyte,hardware,headset,icon,inbox,internet,keyboard,laptop,laser,link,login,machine,malware,memory,message,microchip,microphone,modem,monitor,mouse,network,online,operating,output,password,phone,pixel,platform,plug,portal,processor,program,python,radio,robot,router,screen,search,server,signal,software,solar,source,storage,stream,system,tablet,technology,terminal, touch, update,upload,user,video,virtual,website,wifi,window,wireless"},
-    { name: "Music", hint: "Songs, instruments, and sounds.", words: "album,alto,anthem,arrangement,artist,band,bar,bass,beat,bluegrass,blues,brass,chorus,cello,choir,chord,clarinet,classical,club,concert,country,cymbal,dance,disco,drum,duet,electric,flute,folk,gig,gospel,guitar,harmony,harp,hiphop,horn,jazz,key,keyboard,lyric,melody,metal,microphone,musician,music,opera,orchestra,organ,piano,pop,producer,record,reggae,release,remix,rhythm,rock,saxophone,singer,song,soprano,stage,strings,symphony,tempo,theater,trumpet,tune,ukulele,viola,violin,voice,waltz,wind,woodwind"},
-    { name: "Sports", hint: "Games, teams, athletes, and competition.", words: "archery,arena,athlete,badminton,ball,baseball,basketball,bike,boxing,coach,competition,cricket,cup,cycling,defense,derby,diving,draw,fan,field,final,fitness,football,game,goal,golf,gym,gymnastics,hockey,home,inning,judo,karate,kick,league,marathon,match,medal,net,olympics,opponent,pass,pitch,player,playoff,pool,practice,quarter,race,record,referee,replay,ring,rodeo,rugby,runner,running,score,season,serve,skate,skating,ski,soccer,softball,sport,sprint,stadium,strike,surf,swim,swimming,team,tennis,throw,track,trophy,volleyball,walk,wrestling,yoga"}
-  );
-
-  CATEGORIES.find(category => category.name === "Bible").words += ",abel,abigail,abimelech,abner,abraham,absalom,achaia,achish,adan,adonijah,ahab,ahaz,ahijah,ahimelech,ahithophel,alexandria,amalek,amariah,ammon,amos,ananias,andrew,anna,antioch,antipas,aquila,aram,asa,asher,azar,azariah,baal,barabbas,barnabas,bartholomew,baruch,bathsheba,beersheba,belial,belshazzar,benjamin,berea,bethany,bethsaida,boaz,caleb,capernaum,cephas,chalcedon,chloe,chorazin,corinth,cornelius,cush,dagon,damascus,darius,deborah,delilah,demas,denarius,dorcas,eber,elam,elisha,elkanah,emmaus,ephraim,ephesus,ephrath,esau,eunice,eutychus,eve,ezekiel,ezra,felix,festus,gad,galatia,gamaliel,gehenna,gennesaret,gethsemane,gideon,gomorrah,habakkuk,hagar,haggai,ham,hannah,hebron,hezekiah,horeb,hosea,hulda,hur,iconium,isaiah,ishmael,ithamar,jael,jairus,japheth,jared,jethro,jephthah,jeroboam,jeremiah,jezebel,joab,job,joel,joktan,jonah,jonathan,joppa,jordan,josephus,joshua,josiah,jotham,jubal,jubilee,judith,junia,kadesh,kedesh,kenan,keturah,kish,laban,lamech,lazarus,lebanon,leah,lois,lydia,maalon,malachi,manasseh,martha,matthias,melchizedek,meribah,meshach,micah,mordecai,naaman,nahum,naomi,nathan,nazareth,nebuchadnezzar,nehemiah,nicanor,nicodemus,nineveh,obadiah,onesimus,orpah,parthia,patmos,peniel,pentecost,philemon,phoebe,pilate,potiphar,priscilla,ptolemy,quirius,rebekah,rehoboam,rome,samaria,sapphira,seir,selah,shadrach,shechem,shiloh,silvanus,silas,simeon,sinai,sodom,tabitha,tamar,tarsus,terah,tirzah,titus,uriah,uz,zerubbabel,zacchaeus,zechariah,zephaniah,abomination,adultery,anointing,atonement,beatitude,blasphemy,confession,consecration,deliverance,discernment,dispensation,epistle,evangelist,forgiveness,hosanna,incarnation,iniquity,intercession,judgment,justification,leviticus,matthew,mediation,menorah,messianic,miracle,nazarene,offering,ordinance,penance,preacher,providence,repentance,righteousness,redemption,sanctuary,tabernacle,tithe,transfiguration,transgression,unleavened";
-  const bibleAnswers = CATEGORIES.find(category => category.name === "Bible");
-  bibleAnswers.words = bibleAnswers.words.replace(",adan,", ",").replace(",quirius,", ",quirinius,");
-  bibleAnswers.words += ",adonai,enoch";
-
+  const LOCKED_CATEGORIES = [
+    { name: "Movies & TV", hint: "Films, series, and screen culture.", price: 200, words: answerLists["Movies & TV"].join(",") },
+    { name: "Gaming", hint: "Video games, tabletop games, and play.", price: 300, words: answerLists["Gaming"].join(",") },
+    { name: "Weaponry", hint: "Weapons, defensive systems, and fortified sites.", price: 220, words: answerLists["Weaponry"].join(",") },
+    { name: "Literature", hint: "Books, authors, series, and literary forms.", price: 240, words: answerLists["Literature"].join(",") },
+    { name: "Vehicles & Aviation", hint: "Machines built to travel by land, sea, air, and space.", price: 280, words: answerLists["Vehicles & Aviation"].join(",") }
+  ];
+  const CATEGORIES = [...FREE_CATEGORIES, ...LOCKED_CATEGORIES];
+  const AVATARS = [
+    { id: "star", name: "Little Star", price: 0 },
+    { id: "planet", name: "Ringed Planet", price: 450 },
+    { id: "spaceship", name: "Starship", price: 850 },
+    { id: "comet", name: "Comet", price: 650 },
+    { id: "satellite", name: "Satellite", price: 1200 },
+    { id: "nebula", name: "Nebula", price: 1600 }
+  ];
+  const AVATAR_SHAPES = {
+    star: [
+      ["ellipse", { cx: "16", cy: "16", rx: "13", ry: "6", transform: "rotate(-32 16 16)" }],
+      ["path", { d: "m16 4 3.1 8.9L28 16l-8.9 3.1L16 28l-3.1-8.9L4 16l8.9-3.1z", fill: "currentColor" }],
+      ["circle", { cx: "26", cy: "6", r: "1.5", fill: "currentColor" }]
+    ],
+    planet: [
+      ["circle", { cx: "16", cy: "16", r: "7.5" }],
+      ["ellipse", { cx: "16", cy: "16", rx: "14", ry: "5", transform: "rotate(-24 16 16)" }],
+      ["path", { d: "M9.8 11.7a7.5 7.5 0 0 0 12.4 8.6" }]
+    ],
+    spaceship: [
+      ["path", { d: "M16 3.5c4.8 4 7.2 9.2 7.2 15.5L16 24l-7.2-5C8.8 12.7 11.2 7.5 16 3.5Z" }],
+      ["path", { d: "m10 15-5 3v5l7-2m10-6 5 3v5l-7-2" }],
+      ["path", { d: "M13 25.5 16 29l3-3.5" }],
+      ["circle", { cx: "16", cy: "13", r: "2.3" }]
+    ],
+    comet: [
+      ["path", { d: "M7 25 3 29m8-10L4 22m9-7L5 15" }],
+      ["path", { d: "M15.5 5.2a8 8 0 1 1 11.3 11.3L19 24.3 7.7 13z" }],
+      ["circle", { cx: "20.5", cy: "11.5", r: "1.6", fill: "currentColor" }]
+    ],
+    satellite: [
+      ["rect", { x: "12", y: "12", width: "8", height: "8", rx: "1" }],
+      ["path", { d: "m12 14-7-4v12l7-4m8-4 7-4v12l-7-4M16 12V7m0 13v5" }],
+      ["path", { d: "M13 7a3 3 0 0 1 6 0M13 25a3 3 0 0 0 6 0" }]
+    ],
+    nebula: [
+      ["path", { d: "M5 18c-2.7-3.2.2-7.2 4.2-6.4 1.2-5 8-7 11.2-3.2 5.4-1.3 8.6 4.7 5.6 8.4 2.4 4.5-2.2 8.5-6.1 6.4-3.5 4-9.2 2.5-9.7-1.2C6.5 22 3.2 20.7 5 18Z" }],
+      ["path", { d: "M10 17c2.4-2.6 5.1-3.7 8.5-3.2M12 20c2-.8 4.1-.9 6.2-.3" }],
+      ["circle", { cx: "25.5", cy: "6", r: "1.2", fill: "currentColor" }],
+      ["circle", { cx: "5", cy: "7", r: ".9", fill: "currentColor" }]
+    ]
+  };
+  const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+  function createAvatarIcon(avatarId) {
+    const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+    svg.setAttribute("viewBox", "0 0 32 32");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.5");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    (AVATAR_SHAPES[avatarId] || AVATAR_SHAPES.star).forEach(([tagName, attributes]) => {
+      const shape = document.createElementNS(SVG_NAMESPACE, tagName);
+      Object.entries(attributes).forEach(([name, value]) => shape.setAttribute(name, value));
+      svg.append(shape);
+    });
+    return svg;
+  }
+  const ACHIEVEMENTS = [
+    { id: "first-voyage", title: "First Light", description: "Complete your first seven-jump voyage.", reward: 20 },
+    { id: "high-score", title: "Starlight Scout", description: "Reach 900 points in one voyage.", reward: 35 },
+    { id: "long-word", title: "Wordsmith", description: "Transmit an answer with at least 12 letters.", reward: 30 },
+    { id: "beacons", title: "Beacon Keeper", description: "Claim five beacon stars across your voyages.", reward: 35 },
+    { id: "daily", title: "Daily Voyager", description: "Complete a Daily Signal voyage.", reward: 25 },
+    { id: "streak", title: "Steady Orbit", description: "Complete voyages on three consecutive days.", reward: 50 }
+  ];
+  const CATEGORY_MATCH_GUIDANCE = new Map([
+    ["Space", "a space object or astronomy term"],
+    ["Animal", "an animal"],
+    ["Action verb", "an action word"],
+    ["Element / material", "an element or material"],
+    ["Food / drink", "a food or drink"],
+    ["Geography", "a geographic place or feature"],
+    ["Weaponry", "a weapon, defensive system, or fortified site"],
+    ["Gaming", "a gaming term or game"],
+    ["Bible", "a Bible-related person, place, or term"],
+    ["Technology", "a technology term or invention"],
+    ["Music", "an instrument, music term, composer, or group"],
+    ["Sports", "a sport, event, or sports term"],
+    ["Movies & TV", "a film, series, or screen-related term"],
+    ["Literature", "a book, author, series, or literary term"],
+    ["Vehicles & Aviation", "a vehicle, aircraft, vessel, or aviation term"]
+  ]);
   const KNOWN_WORDS = new Set(CATEGORIES.flatMap(category => category.words.split(",").map(normalizeAnswer).filter(Boolean)));
   const CATEGORY_WORD_COUNTS = new Map();
+  const CATEGORY_WORD_INDEXES = new Map();
   CATEGORIES.forEach(category => {
     new Set(category.words.split(",").map(normalizeAnswer).filter(word => /^[a-z]{3,}$/.test(word)))
       .forEach(word => CATEGORY_WORD_COUNTS.set(word, (CATEGORY_WORD_COUNTS.get(word) || 0) + 1));
@@ -68,7 +151,8 @@
   const ui = {
     canvas: $("galaxy-map"), mapFrame: $("map-frame"), input: $("word-input"), category: $("category-name"), hint: $("category-hint"),
     letter: $("required-letter"), startLetter: $("start-letter"), startModal: $("start-modal"), startButton: $("start-button"),
-    helpModal: $("help-modal"), resultModal: $("result-modal"), jumpButton: $("jump-button"), feedback: $("input-feedback"),
+    helpModal: $("help-modal"), resultModal: $("result-modal"), quitModal: $("quit-modal"), quitButton: $("quit-button"),
+    jumpButton: $("jump-button"), feedback: $("input-feedback"),
     suggestion: $("word-suggestion"),
     chargeFill: $("charge-fill"), chargeValue: $("charge-value"), chargeLabel: $("charge-label"), range: $("range-value"),
     rarity: $("rarity-tier"),
@@ -82,23 +166,36 @@
   const ctx = ui.canvas.getContext("2d", { alpha: false });
   const state = {
     seed: Math.floor(Math.random() * 9000) + 1000, stars: [], particles: [], shocks: [], chain: [],
-    usedWords: new Set(), turn: 0, score: 0, currentStar: null, targetStar: null, preview: null,
+    usedWords: new Set(), usedStartLetters: new Set(), turn: 0, score: 0, currentStar: null, targetStar: null, preview: null,
     submittedWord: "", charging: false, started: false, ended: false, muted: false, audio: null,
     cameraX: 0, cameraY: 0, cameraTargetX: 0, cameraTargetY: 0, zoom: .58, zoomTarget: .58, shake: 0, lastTime: 0,
     width: 0, height: 0, dpr: 1, toastTimer: null, animatingJump: false, beam: null,
-    categoryOrder: [], selectedCategories: CATEGORIES, previewOpening: null, mode: "regular", timeLimit: 45, timerRemaining: 45,
+    categoryOrder: [], selectedCategories: [...FREE_CATEGORIES], previewOpening: null, mode: "regular", timeLimit: 45, timerRemaining: 45,
     timerActive: false, timerPaused: false, tabHidden: false, tabSwitches: 0,
     lastTimerTick: 0, lastTimerDisplay: -1, timerNotice: "", timerNoticeTimer: null, timedOut: false,
-    chosenCategory: null, soundReady: false, profile: null, theme: "nebula", profileError: "", dailyChallenge: false
+    chosenCategory: null, soundReady: false, profile: null, progress: null, theme: "nebula", profileError: "", progressError: "", dailyChallenge: false,
+    categoriesBeforeDaily: null, quitPending: false
   };
   let rngState = 1;
   let resizeObserver;
+
+  function availableCategories() {
+    const unlocked = new Set(state.progress?.ownedCategories || []);
+    return CATEGORIES.filter(category => FREE_CATEGORIES.includes(category) || unlocked.has(category.name));
+  }
 
   function localDateKey(date = new Date()) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
+  }
+
+  function wordLengthBand(word) {
+    if (word.length <= 4) return "short";
+    if (word.length <= 7) return "medium";
+    if (word.length <= 10) return "long";
+    return "epic";
   }
 
   function utcDateKey(date = new Date()) {
@@ -116,8 +213,8 @@
 
   function dailyOpening(date = utcDateKey()) {
     const seed = stableHash(`astralchain:${date}`);
-    const category = CATEGORIES[seed % CATEGORIES.length];
-    const reachableStarts = new Set(CATEGORIES.flatMap(categoryWords).map(word => word[0]));
+    const category = FREE_CATEGORIES[seed % FREE_CATEGORIES.length];
+    const reachableStarts = new Set(FREE_CATEGORIES.flatMap(categoryWords).map(word => word[0]));
     const letters = [...new Set(categoryWords(category)
       .filter(word => !CASUAL_TRICKY_LETTERS.has(word[0])
         && !CASUAL_TRICKY_LETTERS.has(word.slice(-1))
@@ -130,8 +227,7 @@
   function renderDailyPrompt() {
     const opening = dailyOpening();
     $("daily-date").textContent = `UTC / ${opening.date}`;
-    $("daily-category").textContent = opening.category.name.toUpperCase();
-    $("daily-letter").textContent = opening.letter.toUpperCase();
+    $("daily-category").textContent = "FIRST SECTOR SEALED";
   }
 
   function dayCountLabel(count) {
@@ -185,6 +281,75 @@
     updateProfileHud();
   }
 
+  function readProgressData() {
+    const defaults = {
+      credits: 0,
+      ownedAvatars: ["star"],
+      avatar: "star",
+      ownedCategories: [],
+      achievements: [],
+      completedVoyages: state.profile?.completedVoyages || 0,
+      bestScore: state.profile?.bestScore || 0,
+      totalScore: state.profile?.totalScore || 0,
+      totalJumps: state.profile?.totalJumps || 0,
+      totalBeacons: state.profile?.totalBeacons || 0,
+      longestWord: 0,
+      dailyVoyages: 0,
+      streak: state.profile?.streak || 0,
+      bestStreak: state.profile?.bestStreak || 0,
+      lastActiveDate: state.profile?.lastActiveDate || ""
+    };
+    try {
+      const saved = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (saved) {
+        const progress = JSON.parse(saved);
+        const ownedAvatars = Array.isArray(progress.ownedAvatars)
+          ? progress.ownedAvatars.filter(id => AVATARS.some(avatar => avatar.id === id))
+          : [];
+        state.progress = {
+          ...defaults,
+          credits: Math.max(0, Math.floor(Number(progress.credits) || 0)),
+          ownedAvatars: [...new Set(["star", ...ownedAvatars])],
+          avatar: typeof progress.avatar === "string" && ownedAvatars.includes(progress.avatar) ? progress.avatar : "star",
+          ownedCategories: Array.isArray(progress.ownedCategories)
+            ? [...new Set(progress.ownedCategories.filter(name => LOCKED_CATEGORIES.some(category => category.name === name)))]
+            : [],
+          achievements: Array.isArray(progress.achievements)
+            ? [...new Set(progress.achievements.filter(id => ACHIEVEMENTS.some(achievement => achievement.id === id)))]
+            : [],
+          completedVoyages: Math.max(0, Math.floor(Number(progress.completedVoyages) || 0)),
+          bestScore: Math.max(0, Math.floor(Number(progress.bestScore) || 0)),
+          totalScore: Math.max(0, Math.floor(Number(progress.totalScore) || 0)),
+          totalJumps: Math.max(0, Math.floor(Number(progress.totalJumps) || 0)),
+          totalBeacons: Math.max(0, Math.floor(Number(progress.totalBeacons) || 0)),
+          longestWord: Math.max(0, Math.floor(Number(progress.longestWord) || 0)),
+          dailyVoyages: Math.max(0, Math.floor(Number(progress.dailyVoyages) || 0)),
+          streak: Math.max(0, Math.floor(Number(progress.streak) || 0)),
+          bestStreak: Math.max(0, Math.floor(Number(progress.bestStreak) || 0)),
+          lastActiveDate: typeof progress.lastActiveDate === "string" ? progress.lastActiveDate : defaults.lastActiveDate
+        };
+      } else {
+        state.progress = defaults;
+      }
+    } catch (error) {
+      state.progress = defaults;
+      state.progressError = "Could not read local game progress. A fresh wallet and inventory are ready.";
+    }
+    updateProfileHud();
+    updateProgressHud();
+  }
+
+  function persistProgress() {
+    try {
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(state.progress));
+      state.progressError = "";
+      return true;
+    } catch (error) {
+      state.progressError = "Could not save your credits or inventory. Check browser storage settings and try again.";
+      return false;
+    }
+  }
+
   function persistProfile() {
     try {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(state.profile));
@@ -197,34 +362,168 @@
   }
 
   function updateProfileHud() {
-    const streak = state.profile?.streak || 0;
+    const streak = state.progress?.streak || state.profile?.streak || 0;
     $("streak-count").textContent = String(streak);
     $("streak-unit").textContent = streak === 1 ? " DAY" : " DAYS";
     $("profile-callout").textContent = state.profile ? `PILOT / ${state.profile.callsign.toUpperCase()}` : "GUEST PILOT";
+  }
+
+  function updateProgressHud() {
+    if (!state.progress) return;
+    $("credits-total").textContent = String(state.progress.credits);
+    const avatar = AVATARS.find(item => item.id === state.progress.avatar) || AVATARS[0];
+    $("avatar-glyph").replaceChildren(createAvatarIcon(avatar.id));
+    $("avatar-glyph").setAttribute("aria-label", `Equipped avatar: ${avatar.name}`);
   }
 
   function renderProfile() {
     const profile = state.profile;
     $("callsign-input").value = profile?.callsign || "";
     $("account-code").textContent = profile?.id || "GENERATED WHEN SAVED";
-    $("profile-voyages").textContent = String(profile?.completedVoyages || 0);
-    $("profile-best").textContent = String(profile?.bestScore || 0);
-    $("profile-streak").textContent = String(profile?.streak || 0);
-    $("profile-beacons").textContent = String(profile?.totalBeacons || 0);
+    $("profile-voyages").textContent = String(state.progress?.completedVoyages || profile?.completedVoyages || 0);
+    $("profile-best").textContent = String(state.progress?.bestScore || profile?.bestScore || 0);
+    $("profile-streak").textContent = String(state.progress?.streak || profile?.streak || 0);
+    $("profile-beacons").textContent = String(state.progress?.totalBeacons || profile?.totalBeacons || 0);
+    $("profile-credits").textContent = String(state.progress?.credits || 0);
     $("profile-save").querySelector("span").textContent = profile ? "SAVE PROFILE" : "CREATE LOCAL ACCOUNT";
     $("profile-copy").disabled = !profile;
-    $("profile-feedback").textContent = state.profileError || (profile
+    $("profile-feedback").textContent = state.profileError || state.progressError || (profile
       ? `Profile saved on this device. Best streak: ${dayCountLabel(profile.bestStreak)}.`
       : "No network or password required. Save the code if you want to keep a note of it.");
   }
 
+  function renderShop(message = "") {
+    if (!state.progress) return;
+    $("shop-credits").textContent = String(state.progress.credits);
+    const avatarGrid = $("avatar-shop");
+    avatarGrid.replaceChildren();
+    AVATARS.forEach(avatar => {
+      const owned = state.progress.ownedAvatars.includes(avatar.id);
+      const equipped = state.progress.avatar === avatar.id;
+      const card = document.createElement("article");
+      card.className = `shop-item${equipped ? " is-equipped" : ""}`;
+      const icon = document.createElement("span");
+      icon.className = "shop-item-icon";
+      icon.append(createAvatarIcon(avatar.id));
+      const title = document.createElement("strong");
+      title.textContent = avatar.name;
+      const cost = document.createElement("small");
+      cost.textContent = avatar.price ? `${avatar.price} CREDITS` : "STARTER";
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "shop-item-action";
+      action.textContent = equipped ? "EQUIPPED" : owned ? "EQUIP" : `BUY · ${avatar.price} CR`;
+      action.disabled = equipped;
+      action.addEventListener("click", () => purchaseAvatar(avatar));
+      card.append(icon, title, cost, action);
+      avatarGrid.append(card);
+    });
+
+    const categoryGrid = $("category-shop");
+    categoryGrid.replaceChildren();
+    LOCKED_CATEGORIES.forEach(category => {
+      const owned = state.progress.ownedCategories.includes(category.name);
+      const card = document.createElement("article");
+      card.className = `shop-item category-shop-item${owned ? " is-equipped" : ""}`;
+      const title = document.createElement("strong");
+      title.textContent = category.name;
+      const description = document.createElement("small");
+      description.textContent = owned ? "READY FOR YOUR FLIGHT PLAN" : category.hint;
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "shop-item-action";
+      action.textContent = owned ? "UNLOCKED" : `UNLOCK · ${category.price} CR`;
+      action.disabled = owned;
+      action.addEventListener("click", () => purchaseCategory(category));
+      card.append(title, description, action);
+      categoryGrid.append(card);
+    });
+    $("shop-feedback").textContent = message || state.progressError || "Credits and purchases are saved locally on this device.";
+  }
+
+  function purchaseAvatar(avatar) {
+    if (state.progress.ownedAvatars.includes(avatar.id)) {
+      state.progress.avatar = avatar.id;
+      const saved = persistProgress();
+      updateProgressHud();
+      renderShop(saved ? `${avatar.name} equipped.` : `${avatar.name} equipped for this session; local saving failed.`);
+      return;
+    }
+    if (state.progress.credits < avatar.price) {
+      renderShop(`You need ${avatar.price - state.progress.credits} more credits for ${avatar.name}.`);
+      return;
+    }
+    state.progress.credits -= avatar.price;
+    state.progress.ownedAvatars.push(avatar.id);
+    state.progress.avatar = avatar.id;
+    const saved = persistProgress();
+    updateProgressHud();
+    renderShop(saved ? `${avatar.name} purchased and equipped.` : `${avatar.name} equipped for this session; local saving failed.`);
+  }
+
+  function purchaseCategory(category) {
+    if (state.progress.ownedCategories.includes(category.name)) return;
+    if (state.progress.credits < category.price) {
+      renderShop(`You need ${category.price - state.progress.credits} more credits to unlock ${category.name}.`);
+      return;
+    }
+    state.progress.credits -= category.price;
+    state.progress.ownedCategories.push(category.name);
+    if (!state.started) {
+      if (!state.selectedCategories.includes(category)) state.selectedCategories.push(category);
+      renderCategoryPicker();
+      updateSetupOptions(true);
+      savePreferences();
+    }
+    const saved = persistProgress();
+    updateProgressHud();
+    renderShop(saved
+      ? `${category.name} unlocked and ready for your flight plan.`
+      : `${category.name} unlocked for this session; local saving failed.`);
+  }
+
+  function renderAchievements() {
+    const grid = $("achievement-grid");
+    grid.replaceChildren();
+    ACHIEVEMENTS.forEach(achievement => {
+      const unlocked = state.progress.achievements.includes(achievement.id);
+      const card = document.createElement("article");
+      card.className = `achievement-card${unlocked ? " is-unlocked" : ""}`;
+      const badge = document.createElement("span");
+      badge.className = "achievement-badge";
+      badge.textContent = unlocked ? "✦" : "◇";
+      badge.setAttribute("aria-hidden", "true");
+      const title = document.createElement("strong");
+      title.textContent = achievement.title;
+      const description = document.createElement("small");
+      description.textContent = achievement.description;
+      const reward = document.createElement("span");
+      reward.className = "achievement-reward";
+      reward.textContent = unlocked ? "UNLOCKED" : `+${achievement.reward} CREDITS`;
+      card.append(badge, title, description, reward);
+      grid.append(card);
+    });
+    $("achievement-summary").textContent = `${state.progress.achievements.length} / ${ACHIEVEMENTS.length} UNLOCKED`;
+  }
+
+  function openShop() {
+    renderShop();
+    setModal($("shop-modal"), true);
+  }
+
+  function openAchievements() {
+    renderAchievements();
+    setModal($("achievements-modal"), true);
+  }
+
   function readPreferences() {
+    state.selectedCategories = availableCategories();
     try {
       const saved = localStorage.getItem("astralchain.preferences.v1");
       if (saved) {
         const preferences = JSON.parse(saved);
         if (Array.isArray(preferences.categories)) {
-          state.selectedCategories = CATEGORIES.filter(category => preferences.categories.includes(category.name));
+          state.selectedCategories = availableCategories().filter(category => preferences.categories.includes(category.name));
         }
         if (Object.hasOwn(MODES, preferences.mode)) state.mode = preferences.mode;
         else if (Number(preferences.timeLimit) === 30) state.mode = "hardcore";
@@ -234,28 +533,10 @@
       $("setup-feedback").textContent = "Could not read mission settings. Defaults are ready.";
     }
 
-    const picker = $("category-picker");
-    picker.replaceChildren();
-    CATEGORIES.forEach(category => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "category-choice";
-      button.dataset.categoryName = category.name;
-      button.textContent = category.name;
-      button.addEventListener("click", () => {
-        state.dailyChallenge = false;
-        const selected = state.selectedCategories.includes(category);
-        state.selectedCategories = selected
-          ? state.selectedCategories.filter(item => item !== category)
-          : [...state.selectedCategories, category];
-        updateSetupOptions(true);
-        savePreferences();
-      });
-      picker.append(button);
-    });
+    renderCategoryPicker();
     $("select-all-categories").addEventListener("click", () => {
       state.dailyChallenge = false;
-      state.selectedCategories = [...CATEGORIES];
+      state.selectedCategories = availableCategories();
       updateSetupOptions(true);
       savePreferences();
     });
@@ -277,6 +558,36 @@
     renderDailyPrompt();
   }
 
+  function renderCategoryPicker() {
+    const picker = $("category-picker");
+    picker.replaceChildren();
+    CATEGORIES.forEach(category => {
+      const locked = !availableCategories().includes(category);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `category-choice${locked ? " category-locked" : ""}`;
+      if (locked) {
+        const offer = LOCKED_CATEGORIES.find(item => item.name === category.name);
+        button.textContent = `${category.name} · ${offer.price} CR`;
+        button.setAttribute("aria-label", `${category.name}, locked. Open shop to unlock for ${offer.price} credits.`);
+        button.addEventListener("click", openShop);
+      } else {
+        button.dataset.categoryName = category.name;
+        button.textContent = category.name;
+        button.addEventListener("click", () => {
+          state.dailyChallenge = false;
+          const selected = state.selectedCategories.includes(category);
+          state.selectedCategories = selected
+            ? state.selectedCategories.filter(item => item !== category)
+            : [...state.selectedCategories, category];
+          updateSetupOptions(true);
+          savePreferences();
+        });
+      }
+      picker.append(button);
+    });
+  }
+
   function updateSetupOptions(refreshOpening = false) {
     document.querySelectorAll("[data-category-name]").forEach(button => {
       button.setAttribute("aria-pressed", String(
@@ -287,12 +598,18 @@
       button.setAttribute("aria-pressed", String(button.dataset.modeChoice === state.mode));
     });
     $("category-selection-note").textContent = `${state.selectedCategories.length} SELECTED`;
-    $("setup-feedback").textContent = state.selectedCategories.length
-      ? state.mode === "zen"
-        ? "Zen: no clock and no timeout. Switching tabs is still recorded."
-        : `${MODES[state.mode].name}: ${state.timeLimit} seconds per turn. Switching tabs pauses the clock and records the switch.`
-      : "Choose at least one sector to begin.";
+    $("setup-feedback").textContent = !state.selectedCategories.length
+      ? "Choose at least one sector to begin."
+      : state.mode === "zen"
+        ? "Zen: no clock. The Daily Signal requires a timed mode."
+        : `${MODES[state.mode].name}: ${state.timeLimit} seconds per turn. Switching tabs pauses the clock and records the switch.`;
     $("start-button").disabled = state.selectedCategories.length === 0;
+    $("daily-start").disabled = state.mode === "zen";
+    $("daily-start").setAttribute("aria-label", state.mode === "zen"
+      ? "Daily Signal unavailable in Zen. Choose Regular or Hardcore."
+      : "Play today's Daily Signal");
+    $("daily-start-label").textContent = state.mode === "zen" ? "DAILY SIGNAL REQUIRES TIMED MODE" : "FLY TODAY'S PROMPT";
+    $("daily-start-arrow").textContent = state.mode === "zen" ? "⌁" : "↗";
     ui.timerValue.textContent = state.mode === "zen" ? "∞" : String(state.timeLimit).padStart(2, "0");
     $("timer-unit").textContent = state.mode === "zen" ? "NO LIMIT" : "SEC";
     $("timer-mode-label").textContent = state.mode === "zen" ? "ZEN / NO LIMIT" : `${state.mode.toUpperCase()} MODE`;
@@ -323,7 +640,9 @@
     ui.timerHud.classList.toggle("timer-warning", seconds !== null && seconds <= 10 && state.timerActive);
     $("timer-mode-label").textContent = state.mode === "zen" ? "ZEN / NO LIMIT" : `${state.mode.toUpperCase()} MODE`;
     ui.tabSwitchCount.textContent = `${state.tabSwitches} TAB SWITCH${state.tabSwitches === 1 ? "" : "ES"}`;
-    ui.timerStatus.textContent = state.timerPaused ? "PAUSED ON TAB SWITCH"
+    ui.timerStatus.textContent = state.quitPending
+      ? (state.timerActive ? "CLOCK HELD / CONFIRM EXIT" : "CONFIRM EXIT")
+      : state.timerPaused ? "PAUSED ON TAB SWITCH"
       : state.timerNotice || (state.timerActive ? "CLOCK IS RUNNING"
         : state.ended ? state.timedOut ? "TIME SIGNAL LOST" : "VOYAGE COMPLETE"
           : state.animatingJump ? "CLOCK HELD DURING WARP"
@@ -345,9 +664,7 @@
     const category = state.categoryOrder[state.turn];
     $("criteria-category").textContent = category ? category.name.toUpperCase() : "NO ACTIVE SECTOR";
     $("criteria-letter").textContent = state.requiredLetter ? state.requiredLetter.toUpperCase() : "—";
-    $("criteria-chain").textContent = state.mode === "hardcore"
-      ? "NEXT WORD STARTS WITH LAST LETTER"
-      : "AVOID Q · X · Z · J ENDINGS";
+    $("criteria-chain").textContent = "NEXT ANSWER STARTS WITH LAST LETTER";
     updateMapContext();
   }
 
@@ -357,7 +674,7 @@
   }
 
   function tickTimer(time) {
-    if (!state.timerActive || state.timerPaused || !state.started || state.ended) return;
+    if (!state.timerActive || state.timerPaused || state.quitPending || !state.started || state.ended) return;
     const elapsed = Math.max(0, (time - state.lastTimerTick) / 1000);
     state.lastTimerTick = time;
     state.timerRemaining = Math.max(0, state.timerRemaining - elapsed);
@@ -412,26 +729,64 @@
   }
 
   function recordCompletedVoyage() {
-    if (!state.profile) return 0;
     const today = new Date();
     const todayKey = localDateKey(today);
-    if (state.profile.lastActiveDate !== todayKey) {
+    if (state.progress.lastActiveDate !== todayKey) {
       const yesterday = new Date(today);
       yesterday.setDate(yesterday.getDate() - 1);
-      state.profile.streak = state.profile.lastActiveDate === localDateKey(yesterday)
-        ? state.profile.streak + 1
+      state.progress.streak = state.progress.lastActiveDate === localDateKey(yesterday)
+        ? state.progress.streak + 1
         : 1;
-      state.profile.lastActiveDate = todayKey;
-      state.profile.bestStreak = Math.max(state.profile.bestStreak, state.profile.streak);
+      state.progress.lastActiveDate = todayKey;
+      state.progress.bestStreak = Math.max(state.progress.bestStreak, state.progress.streak);
     }
-    state.profile.completedVoyages++;
-    state.profile.bestScore = Math.max(state.profile.bestScore, state.score);
-    state.profile.totalScore += state.score;
-    state.profile.totalJumps += state.chain.length;
-    state.profile.totalBeacons += state.chain.filter(entry => entry.multiplier > 1).length;
-    if (!persistProfile()) ui.status.textContent = "LOCAL SAVE FAILED";
+    state.progress.completedVoyages++;
+    state.progress.bestScore = Math.max(state.progress.bestScore, state.score);
+    state.progress.totalScore += state.score;
+    state.progress.totalJumps += state.chain.length;
+    state.progress.totalBeacons += state.chain.filter(entry => entry.multiplier > 1).length;
+    state.progress.longestWord = Math.max(state.progress.longestWord, ...state.chain.map(entry => entry.word.length), 0);
+    if (state.dailyChallenge) state.progress.dailyVoyages++;
+
+    if (state.profile) {
+      state.profile.lastActiveDate = state.progress.lastActiveDate;
+      state.profile.streak = state.progress.streak;
+      state.profile.bestStreak = Math.max(state.profile.bestStreak, state.progress.bestStreak);
+      state.profile.completedVoyages = state.progress.completedVoyages;
+      state.profile.bestScore = state.progress.bestScore;
+      state.profile.totalScore = state.progress.totalScore;
+      state.profile.totalJumps = state.progress.totalJumps;
+      state.profile.totalBeacons = state.progress.totalBeacons;
+      if (!persistProfile()) ui.status.textContent = "LOCAL PROFILE SAVE FAILED";
+    }
+    if (!persistProgress()) ui.status.textContent = "LOCAL PROGRESS SAVE FAILED";
     updateProfileHud();
-    return state.profile.streak;
+    updateProgressHud();
+    return state.progress.streak;
+  }
+
+  function awardVoyageCredits() {
+    const credits = Math.max(12, Math.floor(state.score / 45)) + (state.dailyChallenge ? 15 : 0);
+    state.progress.credits += credits;
+    const unlocked = [];
+    const conditions = {
+      "first-voyage": state.progress.completedVoyages >= 1,
+      "high-score": state.score >= 900,
+      "long-word": state.chain.some(entry => entry.word.length >= 12),
+      beacons: state.progress.totalBeacons >= 5,
+      daily: state.dailyChallenge,
+      streak: state.progress.bestStreak >= 3
+    };
+    ACHIEVEMENTS.forEach(achievement => {
+      if (conditions[achievement.id] && !state.progress.achievements.includes(achievement.id)) {
+        state.progress.achievements.push(achievement.id);
+        state.progress.credits += achievement.reward;
+        unlocked.push(achievement);
+      }
+    });
+    if (!persistProgress()) ui.status.textContent = "LOCAL PROGRESS SAVE FAILED";
+    updateProgressHud();
+    return { credits: credits + unlocked.reduce((sum, achievement) => sum + achievement.reward, 0), unlocked };
   }
 
   async function copyTextToClipboard(text) {
@@ -502,17 +857,43 @@
     state.zoom = state.zoomTarget = .58;
   }
 
-  function categoryWords(category) {
-    return [...new Set(category.words.split(",")
+  function categoryWordIndex(category) {
+    let index = CATEGORY_WORD_INDEXES.get(category);
+    if (index) return index;
+
+    const words = [...new Set(category.words.split(",")
       .map(normalizeAnswer)
-      .filter(word => /^[a-z]{3,}$/.test(word)))];
+      .filter(word => /^[a-z]{3,64}$/.test(word)))];
+    const wordSet = new Set(words);
+    const byStart = new Map();
+    const byStartAndLength = new Map();
+    for (const word of words) {
+      if (!byStart.has(word[0])) {
+        byStart.set(word[0], []);
+        byStartAndLength.set(word[0], new Map());
+      }
+      byStart.get(word[0]).push(word);
+      const byLength = byStartAndLength.get(word[0]);
+      if (!byLength.has(word.length)) byLength.set(word.length, []);
+      byLength.get(word.length).push(word);
+    }
+
+    index = { words, wordSet, byStart, byStartAndLength };
+    CATEGORY_WORD_INDEXES.set(category, index);
+    return index;
+  }
+
+  function categoryWords(category) {
+    return categoryWordIndex(category).words;
   }
 
   function normalizeAnswer(answer) {
-    return answer.normalize("NFKD").toLowerCase().replace(/[^a-z]/g, "");
+    return answer.normalize("NFKD").toLowerCase()
+      .replace(/\d/g, digit => DIGIT_WORDS[Number(digit)])
+      .replace(/[^a-z]/g, "");
   }
 
-  function nichenessFor(word) {
+  function wordRangeTier(word) {
     if (EVERYDAY_WORDS.has(word)) return RARITY_TIERS.common;
     const categoryCount = CATEGORY_WORD_COUNTS.get(word) || 1;
     const rareLetters = [...word].filter(letter => RARE_LETTERS.has(letter)).length;
@@ -555,13 +936,17 @@
   }
 
   function suggestWord(raw) {
-    const typo = raw.trim().toLowerCase();
-    if (!/^[a-z]{3,24}$/.test(typo)) return "";
+    const typo = normalizeAnswer(raw);
+    if (!/^[a-z]{3,64}$/.test(typo)) return "";
     const category = state.categoryOrder[state.turn] || CATEGORIES[0];
-    const candidates = categoryWords(category).filter(candidate =>
-      candidate[0] === state.requiredLetter
-      && !state.usedWords.has(candidate)
+    const byLength = categoryWordIndex(category).byStartAndLength.get(state.requiredLetter);
+    if (!byLength) return "";
+    const candidates = [typo.length - 1, typo.length, typo.length + 1]
+      .flatMap(length => byLength.get(length) || [])
+      .filter(candidate =>
+      !state.usedWords.has(candidate)
       && (state.mode === "hardcore" || !CASUAL_TRICKY_LETTERS.has(candidate.slice(-1)))
+      && (state.turn >= 6 || !state.usedStartLetters.has(candidate.slice(-1)))
       && (state.turn >= 6 || state.selectedCategories.some(item => categoryHasStart(item, candidate.slice(-1))))
       && oneEditApart(typo, candidate)
     );
@@ -574,15 +959,13 @@
   }
 
   function categoryHasStart(category, letter) {
-    return categoryWords(category).some(word => word.startsWith(letter));
+    return categoryWordIndex(category).byStart.has(letter);
   }
 
   function chooseStart(openingCategory = state.selectedCategories[Math.floor(Math.random() * state.selectedCategories.length)] || CATEGORIES[0]) {
-    const words = categoryWords(openingCategory);
-    const easyWords = state.mode === "hardcore"
-      ? words
-      : words.filter(word => !CASUAL_TRICKY_LETTERS.has(word[0]));
-    const openingLetters = [...new Set((easyWords.length ? easyWords : words).map(word => word[0]))];
+    const allLetters = [...categoryWordIndex(openingCategory).byStart.keys()];
+    const easyLetters = allLetters.filter(letter => !CASUAL_TRICKY_LETTERS.has(letter));
+    const openingLetters = state.mode === "hardcore" || !easyLetters.length ? allLetters : easyLetters;
     return { letter: openingLetters[Math.floor(Math.random() * openingLetters.length)], category: openingCategory };
   }
 
@@ -623,6 +1006,7 @@
     state.score = 0;
     state.chain = [];
     state.usedWords.clear();
+    state.usedStartLetters.clear();
     state.categoryOrder = [];
     state.chosenCategory = null;
     state.ended = false;
@@ -637,6 +1021,7 @@
     state.animatingJump = false;
     state.timerActive = false;
     state.timerPaused = false;
+    state.quitPending = false;
     state.tabHidden = false;
     state.tabSwitches = 0;
     state.lastTimerTick = 0;
@@ -651,6 +1036,7 @@
       : chooseStart());
     ui.startLetter.textContent = opening.letter.toUpperCase();
     state.requiredLetter = ui.startLetter.textContent.toLowerCase();
+    state.usedStartLetters.add(state.requiredLetter);
     state.categoryOrder[0] = opening.category;
     ui.letter.textContent = state.requiredLetter.toUpperCase();
     ui.letter.setAttribute("aria-label", `Required letter ${state.requiredLetter.toUpperCase()}`);
@@ -658,6 +1044,7 @@
     ui.category.textContent = opening.category.name;
     ui.hint.textContent = opening.category.hint;
     updateWordCriteria();
+    ui.input.value = "";
     updateProgress();
     renderChain();
     updateInput();
@@ -669,11 +1056,12 @@
     ui.input.disabled = false;
     ui.jumpButton.disabled = true;
     ui.resultModal.classList.add("hidden");
+    ui.quitModal.classList.add("hidden");
+    ui.quitButton.hidden = true;
     ui.helpModal.classList.add("hidden");
     ui.startModal.classList.remove("hidden");
     $("result-title").textContent = "A new shape in the dark.";
     $("result-modal").querySelector(".modal-eyebrow").textContent = "VOYAGE COMPLETE / TRANSMISSION SAVED";
-    ui.input.value = "";
     ui.canvas.setAttribute("aria-label", "Galaxy map showing 72 stars. Press Enter to jump to the farthest reachable star or select one on the map.");
     updateTimerHud();
   }
@@ -699,51 +1087,77 @@
   }
 
   function rangeFor(word) {
-    const letters = word.toLowerCase().replace(/[^a-z]/g, "");
+    const letters = normalizeAnswer(word);
     const rare = [...letters].filter(letter => RARE_LETTERS.has(letter)).length;
     const unique = new Set(letters).size;
-    const tier = letters.length ? nichenessFor(letters) : RARITY_TIERS.common;
+    const repeated = letters.length - unique;
+    const endingLetter = letters.slice(-1);
+    const freshLetterBonus = endingLetter && !state.usedStartLetters.has(endingLetter) ? 18 : 0;
+    const varietyBonus = Math.min(36, unique * 4) - repeated * 9 + freshLetterBonus;
+    const tier = letters.length ? wordRangeTier(letters) : RARITY_TIERS.common;
     return {
       rare,
       unique,
+      repeated,
       tier,
-      niche: tier !== RARITY_TIERS.common,
-      range: Math.min(650, 86 + letters.length * 22 + rare * 34 + unique * 5 + tier.rangeBonus),
+      range: Math.min(650, Math.max(60, 86 + letters.length * 22 + rare * 34 + unique * 5 + tier.rangeBonus + varietyBonus)),
       charge: Math.min(100, Math.round(letters.length * 7.5 + rare * 11 + tier.chargeBonus))
     };
   }
 
   function validWord(raw) {
-    const word = raw.trim().toLowerCase();
-    if (word.length < 3) return { valid: false, message: "Give your word at least 3 letters.", kind: "warning" };
-    if (!/^[a-z]+$/.test(word)) return { valid: false, message: "Use letters only for this transmission.", kind: "error" };
+    const displayWord = raw.trim().replace(/\s+/g, " ");
+    const word = normalizeAnswer(displayWord);
+    if (word.length < 3) return { valid: false, message: "Give your answer at least 3 letters.", kind: "warning" };
+    if (word.length > 64) return { valid: false, message: "Keep answers to 64 letters or fewer.", kind: "warning" };
+    if (!/^[\p{L}\p{M}\d]+(?:[\s.'’+\-]*[\p{L}\p{M}\d]+)*$/u.test(displayWord)) {
+      return { valid: false, message: "Use a word or phrase without symbols.", kind: "error" };
+    }
     if (word[0] !== state.requiredLetter) return { valid: false, message: `This sector needs a word beginning with ${state.requiredLetter.toUpperCase()}.`, kind: "error" };
     if (state.usedWords.has(word)) return { valid: false, message: "That word is already part of your constellation.", kind: "error" };
-    if (PHONOTACTIC_BLOCKLIST.test(word) || !/[aeiouy]/.test(word) || /[bcdfghjklmnpqrstvwxz]{6,}/.test(word)) {
+    const category = state.categoryOrder[state.turn] || CATEGORIES[0];
+    const categoryIndex = categoryWordIndex(category);
+    const recognized = KNOWN_WORDS.has(word) || WORD_BANK.has(word);
+    const categoryMatch = categoryIndex.wordSet.has(word);
+    if (!categoryMatch && (PHONOTACTIC_BLOCKLIST.test(word) || !/[aeiouy]/.test(word) || /[bcdfghjklmnpqrstvwxz]{6,}/.test(word))) {
       return { valid: false, message: "That doesn't look like an English word. Try another.", kind: "error" };
     }
-    const category = state.categoryOrder[state.turn] || CATEGORIES[0];
-    const common = categoryWords(category);
-    const recognized = KNOWN_WORDS.has(word) || WORD_BANK.has(word);
-    const categoryMatch = common.includes(word);
-    if (!categoryMatch && recognized) return { valid: false, message: `Try a ${category.name.toLowerCase()} for this sector.`, kind: "warning" };
+    if (!categoryMatch && recognized) {
+      return {
+        valid: false,
+        message: `Try ${CATEGORY_MATCH_GUIDANCE.get(category.name) || "an answer in this category"} for this sector.`,
+        kind: "warning"
+      };
+    }
     if (!categoryMatch) return { valid: false, message: "Check the spelling and use a word in this sector.", kind: "error" };
     const casual = state.mode !== "hardcore";
     if (casual && CASUAL_TRICKY_LETTERS.has(word.slice(-1))) {
       return { valid: false, message: "In this mode, finish on an easy letter (avoid Q, X, Z, or J) to keep the chain playable.", kind: "warning" };
     }
+    const nextLetter = word.slice(-1);
+    if (state.turn < 6 && state.usedStartLetters.has(nextLetter)) {
+      return {
+        valid: false,
+        message: `Choose a word ending with a new letter; ${nextLetter.toUpperCase()} already started a prompt.`,
+        kind: "warning"
+      };
+    }
     const hasNextWord = state.selectedCategories.some(candidate => categoryHasStart(candidate, word.slice(-1)));
     if (state.turn < 6 && !hasNextWord) {
       return { valid: false, message: "Choose a word ending with a letter used by one of your selected sectors.", kind: "warning" };
     }
-    const tier = nichenessFor(word);
+    const tier = wordRangeTier(word);
+    const lengthDescription = word.length >= 8
+      ? `Long word detected · ${word.length} letters`
+      : `${word.length} letters`;
+    const uniqueLetters = new Set(word).size;
+    const letterVariety = state.turn >= 6 ? "final prompt" : `fresh next start ${nextLetter.toUpperCase()}`;
     return {
       valid: true,
-      message: tier.rangeBonus
-        ? `${category.name} recognized · ${tier.label.toLowerCase()} answer +${tier.rangeBonus} LY.`
-        : `${category.name} recognized · common answer.`,
+      message: `${category.name} recognized · ${lengthDescription} · ${uniqueLetters} distinct letters · ${letterVariety}${tier.rangeBonus ? ` · +${tier.rangeBonus} LY range bonus` : ""}.`,
       kind: "valid",
       word,
+      displayWord,
       rarity: tier.label,
       recognized: true
     };
@@ -775,13 +1189,22 @@
 
   function updateInput() {
     const raw = ui.input.value;
-    const word = raw.trim().toLowerCase();
-    ui.input.value = raw.replace(/[^a-z]/gi, "").slice(0, 24);
-    const clean = ui.input.value.trim().toLowerCase();
-    const result = clean ? validWord(clean) : null;
+    const selection = ui.input.selectionStart ?? raw.length;
+    const sanitized = raw.replace(/[^\p{L}\d\s.'’+\-]/gu, "").slice(0, 96);
+    if (sanitized !== raw) {
+      const cursor = raw.slice(0, selection).replace(/[^\p{L}\d\s.'’+\-]/gu, "").slice(0, 96).length;
+      ui.input.value = sanitized;
+      ui.input.setSelectionRange(cursor, cursor);
+    }
+    const displayWord = ui.input.value.trim().replace(/\s+/g, " ");
+    const clean = normalizeAnswer(displayWord);
+    const result = clean ? validWord(displayWord) : null;
     const stats = rangeFor(clean);
-    ui.rarity.textContent = clean ? `${stats.tier.label} +${stats.tier.rangeBonus} LY` : "—";
+    ui.rarity.textContent = clean
+      ? `${clean.length} LETTERS${stats.tier.rangeBonus ? ` · +${stats.tier.rangeBonus} LY` : ""}`
+      : "—";
     ui.rarity.dataset.rarity = clean ? stats.tier.label.toLowerCase().replace(/[^a-z]+/g, "-") : "";
+    ui.input.dataset.lengthBand = clean ? wordLengthBand(clean) : "";
     ui.letterCount.textContent = String(clean.length).padStart(2, "0");
     ui.rareCount.textContent = String(stats.rare).padStart(2, "0");
     ui.chargeValue.textContent = `${String(stats.charge).padStart(2, "0")}%`;
@@ -796,7 +1219,7 @@
     state.targetStar = null;
     state.preview = null;
     if (!clean) {
-      ui.feedback.textContent = "A word of 3+ letters opens the lane.";
+      ui.feedback.textContent = "A word or phrase of 3+ letters opens the lane.";
       ui.feedback.className = "input-feedback";
       ui.range.innerHTML = "— <small>LY</small>";
       ui.yield.innerHTML = "+— <small>PTS</small>";
@@ -809,20 +1232,20 @@
     state.charging = true;
     if (result?.valid) {
       const reachable = reachableStars(stats.range);
-      state.preview = { word: clean, range: stats.range, stars: reachable };
+      state.preview = { word: clean, displayWord, range: stats.range, stars: reachable };
       ui.range.innerHTML = `${stats.range} <small>LY</small>`;
       ui.feedback.textContent = result.message;
       ui.feedback.className = `input-feedback ${result.kind}`;
       ui.mapState.textContent = `${reachable.length} DESTINATIONS IN RANGE`;
-      ui.destination.textContent = reachable.length ? "CLICK A STAR OR PRESS ENTER FOR FARTHEST" : "NO UNCLAIMED STARS IN RANGE — ADD RARE LETTERS";
+      ui.destination.textContent = reachable.length ? "CLICK A STAR OR PRESS ENTER FOR FARTHEST" : "NO UNCLAIMED STARS IN RANGE — TRY A LONGER ANSWER";
       if (!reachable.length) {
-        ui.feedback.textContent = "No stars in range. Try a longer word or a rare letter.";
+        ui.feedback.textContent = "No stars in range. Try a longer answer or include a rare letter.";
         ui.feedback.className = "input-feedback warning";
         ui.preview = null;
       }
     } else {
       ui.range.innerHTML = `${stats.range} <small>LY</small>`;
-      ui.feedback.textContent = result?.message || "A word of 3+ letters opens the lane.";
+      ui.feedback.textContent = result?.message || "A word or phrase of 3+ letters opens the lane.";
       ui.feedback.className = `input-feedback ${result?.kind || ""}`;
       ui.mapState.textContent = "CHECK WORD TO OPEN HYPER-LANE";
       ui.destination.textContent = "A VALID TRANSMISSION WILL REVEAL STAR RANGE";
@@ -836,7 +1259,6 @@
     }
     ui.yield.innerHTML = state.targetStar ? `+${scoreFor(clean, state.targetStar)} <small>PTS</small>` : "+— <small>PTS</small>";
     $("input-wrap").classList.toggle("charged", stats.charge >= 68);
-    if (clean.length && clean.length !== word.length) ui.input.setSelectionRange(ui.input.value.length, ui.input.value.length);
   }
 
   function renderChain() {
@@ -844,7 +1266,7 @@
     if (!state.chain.length) {
       const empty = document.createElement("p");
       empty.className = "chain-empty";
-      empty.textContent = "Your story starts with one word.";
+      empty.textContent = "Your story starts with one answer.";
       ui.chain.append(empty);
       return;
     }
@@ -856,7 +1278,8 @@
       number.textContent = String(index + 1).padStart(2, "0");
       const word = document.createElement("span");
       word.className = "chain-word";
-      word.textContent = entry.word;
+      word.dataset.lengthBand = wordLengthBand(entry.word);
+      word.textContent = entry.displayWord || entry.word;
       const points = document.createElement("span");
       points.className = "chain-points";
       points.textContent = `+${entry.points}`;
@@ -912,15 +1335,17 @@
     const word = state.preview.word;
     const points = scoreFor(word, destination);
     const start = state.currentStar;
-    const { rare, niche, tier } = rangeFor(word);
+    const { rare, tier } = rangeFor(word);
+    const displayWord = state.preview.displayWord || word;
     const entry = {
-      word, points, letter: word.slice(-1), star: destination,
-      multiplier: destination.multiplier, rare, niche, rarity: tier.label, type: destination.type
+      word, displayWord, points, letter: word.slice(-1), star: destination,
+      multiplier: destination.multiplier, rare, rarity: tier.label, type: destination.type
     };
     destination.claimed = true;
     destination.claimTurn = state.turn;
     state.chain.push(entry);
     state.usedWords.add(word);
+    state.usedStartLetters.add(state.requiredLetter);
     state.score += points;
     state.turn++;
     state.currentStar = destination;
@@ -946,11 +1371,12 @@
     ui.jumpButton.disabled = true;
     ui.jumpButton.disabled = true;
     ui.mapState.textContent = "WARPING TO DESTINATION";
-    ui.destination.textContent = `${word.toUpperCase()} → ${destination.type.toUpperCase()}`;
+    ui.destination.textContent = `${displayWord.toUpperCase()} → ${destination.type.toUpperCase()}`;
     renderChain();
     spawnScorePopup(points, destination);
     if (state.turn < 7) {
       state.requiredLetter = entry.letter;
+      state.usedStartLetters.add(state.requiredLetter);
       state.categoryOrder[state.turn] = categoryForTurn(state.turn);
     }
     updateProgress();
@@ -1013,6 +1439,7 @@
     state.ended = true;
     state.timedOut = timedOut;
     state.timerActive = false;
+    ui.quitButton.hidden = true;
     ui.status.textContent = timedOut ? "TIME SIGNAL LOST" : "VOYAGE COMPLETE";
     ui.mapState.textContent = timedOut ? "TRANSMISSION WINDOW CLOSED" : "CONSTELLATION CHARTED";
     ui.destination.textContent = timedOut ? "TIME LIMIT REACHED / VOYAGE ENDED" : "VOYAGE COMPLETE / SIGNAL SAVED";
@@ -1028,13 +1455,24 @@
     $("result-rares").textContent = String(state.chain.reduce((sum, entry) => sum + entry.rare, 0)).padStart(2, "0");
     $("result-beacons").textContent = String(state.chain.filter(entry => entry.multiplier > 1).length).padStart(2, "0");
     $("result-tabs").textContent = String(state.tabSwitches);
-    $("result-chain").textContent = state.chain.map(entry => entry.word.toUpperCase()).join(" → ");
+    $("result-chain").textContent = state.chain.map(entry => (entry.displayWord || entry.word).toUpperCase()).join(" → ");
     $("result-title").textContent = timedOut ? "The signal fades." : "A new shape in the dark.";
     $("result-modal").querySelector(".modal-eyebrow").textContent = timedOut
       ? "TIME SIGNAL LOST / CONSTELLATION SAVED"
       : "VOYAGE COMPLETE / TRANSMISSION SAVED";
-    const streak = timedOut ? state.profile?.streak || 0 : recordCompletedVoyage();
-    $("result-streak").textContent = state.profile ? dayCountLabel(streak).toUpperCase() : "GUEST";
+    let streak = state.progress?.streak || state.profile?.streak || 0;
+    let rewards = { credits: 0, unlocked: [] };
+    if (!timedOut) {
+      streak = recordCompletedVoyage();
+      rewards = awardVoyageCredits();
+    }
+    $("result-streak").textContent = `${dayCountLabel(streak).toUpperCase()}${state.profile ? "" : " / LOCAL"}`;
+    $("result-credits").textContent = timedOut ? "NO REWARD" : `+${rewards.credits} CREDITS`;
+    $("result-achievements").textContent = rewards.unlocked.length
+      ? `NEW ACHIEVEMENT${rewards.unlocked.length === 1 ? "" : "S"}: ${rewards.unlocked.map(item => item.title.toUpperCase()).join(" · ")}`
+      : timedOut ? "Finish all seven jumps to earn credits and achievements." : "Voyage reward saved to this device.";
+    renderShop();
+    renderAchievements();
     const constellation = [state.stars[0], ...state.chain.map(entry => entry.star)];
     const bounds = constellation.reduce((result, star) => ({
       left: Math.min(result.left, star.x), right: Math.max(result.right, star.x),
@@ -1057,12 +1495,13 @@
   function shareText() {
     const beaconCount = state.chain.filter(entry => entry.multiplier > 1).length;
     const rareCount = state.chain.reduce((sum, entry) => sum + entry.rare, 0);
-    const nicheCount = state.chain.filter(entry => entry.niche).length;
+    const totalLetters = state.chain.reduce((sum, entry) => sum + entry.word.length, 0);
+    const longestWord = Math.max(0, ...state.chain.map(entry => entry.word.length));
     const emojis = state.chain.map(entry => entry.multiplier === 3 ? "🕳️" : entry.multiplier === 2 ? "✦" : "·").join("");
-    const words = state.chain.map(entry => entry.word.toUpperCase()).join(" → ");
+    const words = state.chain.map(entry => (entry.displayWord || entry.word).toUpperCase()).join(" → ");
     const pilot = state.profile ? `${state.profile.callsign} / ${state.profile.id}` : "GUEST PILOT";
     const outcome = state.timedOut ? "SIGNAL LOST" : "VOYAGE";
-    return `✦ ASTRALCHAIN ${outcome} ✦\n${emojis}\n${words}\n${state.score} pts · ${beaconCount} beacons · ${rareCount} rare cells · ${nicheCount} niche answers\n${pilot} · ${state.profile?.streak || 0}-day streak · ${state.tabSwitches} tab switches\nSeed ${state.seed} — ${$("rank-title").textContent}\nChart your own constellation.`;
+    return `✦ ADASTRA ${outcome} ✦\n${emojis}\n${words}\n${state.score} pts · ${beaconCount} beacons · ${totalLetters} letters · longest ${longestWord}-letter answer · ${rareCount} rare letters\n${pilot} · ${state.progress?.streak || 0}-day streak · ${state.tabSwitches} tab switches\nSeed ${state.seed} — ${$("rank-title").textContent}\nChart your own constellation.`;
   }
 
   async function copyResult() {
@@ -1379,12 +1818,23 @@
   }
 
   function launchVoyage(daily = false) {
+    if (daily) {
+      if (state.mode === "zen") {
+        $("setup-feedback").textContent = "The Daily Signal is unavailable in Zen. Choose Regular or Hardcore to launch it.";
+        return;
+      }
+      if (!state.dailyChallenge) state.categoriesBeforeDaily = [...state.selectedCategories];
+      state.selectedCategories = [...FREE_CATEGORIES];
+    } else if (state.dailyChallenge && state.categoriesBeforeDaily) {
+      state.selectedCategories = [...state.categoriesBeforeDaily];
+      state.categoriesBeforeDaily = null;
+    }
     state.dailyChallenge = daily;
-    if (daily) state.selectedCategories = [...CATEGORIES];
-    updateSetupOptions(true);
+    updateSetupOptions();
     initializeVoyage();
     setupAudio();
     state.started = true;
+    ui.quitButton.hidden = false;
     beginTurnTimer();
     state.previewOpening = null;
     setModal(ui.startModal, false);
@@ -1394,11 +1844,43 @@
     playTone(880, .2, "sine", .02, .08);
   }
 
+  function openQuitConfirmation() {
+    if (!state.started || state.ended || state.animatingJump) return;
+    state.quitPending = true;
+    updateTimerHud();
+    setModal(ui.quitModal, true);
+    $("quit-cancel").focus({ preventScroll: true });
+  }
+
+  function cancelQuit() {
+    if (!state.quitPending) return;
+    state.quitPending = false;
+    state.lastTimerTick = performance.now();
+    updateTimerHud();
+    setModal(ui.quitModal, false);
+    ui.quitButton.focus({ preventScroll: true });
+  }
+
+  function returnToHome() {
+    if (!state.quitPending && !state.ended) return;
+    state.quitPending = false;
+    if (state.dailyChallenge && state.categoriesBeforeDaily) {
+      state.selectedCategories = [...state.categoriesBeforeDaily];
+    }
+    state.categoriesBeforeDaily = null;
+    state.dailyChallenge = false;
+    setModal(ui.quitModal, false);
+    updateSetupOptions(true);
+    renderCategoryPicker();
+    initializeVoyage();
+    ui.startButton.focus({ preventScroll: true });
+  }
+
   function bindEvents() {
     ui.input.addEventListener("input", () => {
       if (!state.started || state.animatingJump) return;
       updateInput();
-      const word = ui.input.value.toLowerCase().trim();
+      const word = normalizeAnswer(ui.input.value);
       if (word.length && word.length <= 8) {
         playTone(440 + word.length * 38, .025, "sine", .009);
         if (RARE_LETTERS.has(word.slice(-1))) playTone(880, .09, "sine", .013);
@@ -1421,7 +1903,7 @@
       }
       const stars = state.preview?.stars || [];
       if (!stars.length) {
-        ui.feedback.textContent = "No reachable stars. Try a longer or more niche category answer.";
+        ui.feedback.textContent = "No reachable stars. Try a longer answer or include rare letters.";
         ui.feedback.className = "input-feedback warning";
         return;
       }
@@ -1443,8 +1925,15 @@
     ui.jumpButton.addEventListener("click", plotJump);
     ui.startButton.addEventListener("click", () => launchVoyage());
     $("daily-start").addEventListener("click", () => launchVoyage(true));
+    ui.quitButton.addEventListener("click", openQuitConfirmation);
+    $("quit-cancel").addEventListener("click", cancelQuit);
+    $("quit-confirm").addEventListener("click", returnToHome);
     $("help-open").addEventListener("click", () => setModal(ui.helpModal, true));
     $("start-help").addEventListener("click", () => setModal(ui.helpModal, true));
+    $("shop-open").addEventListener("click", openShop);
+    $("home-shop").addEventListener("click", openShop);
+    $("achievements-open").addEventListener("click", openAchievements);
+    $("home-achievements").addEventListener("click", openAchievements);
     $("profile-open").addEventListener("click", () => {
       renderProfile();
       setModal($("profile-modal"), true);
@@ -1454,9 +1943,11 @@
       const callsign = $("callsign-input").value.trim().replace(/\s+/g, " ").slice(0, 18) || "Starseeker";
       if (!state.profile) {
         state.profile = {
-          id: makeAccountCode(), callsign, createdAt: new Date().toISOString(), lastActiveDate: "",
-          streak: 0, bestStreak: 0, completedVoyages: 0, bestScore: 0,
-          totalScore: 0, totalJumps: 0, totalBeacons: 0, theme: state.theme
+          id: makeAccountCode(), callsign, createdAt: new Date().toISOString(), lastActiveDate: state.progress.lastActiveDate,
+          streak: state.progress.streak, bestStreak: state.progress.bestStreak,
+          completedVoyages: state.progress.completedVoyages, bestScore: state.progress.bestScore,
+          totalScore: state.progress.totalScore, totalJumps: state.progress.totalJumps,
+          totalBeacons: state.progress.totalBeacons, theme: state.theme
         };
       } else {
         state.profile.callsign = callsign;
@@ -1477,6 +1968,9 @@
     ui.helpModal.addEventListener("click", event => { if (event.target === ui.helpModal) setModal(ui.helpModal, false); });
     $("profile-modal").addEventListener("click", event => { if (event.target === $("profile-modal")) setModal($("profile-modal"), false); });
     $("theme-modal").addEventListener("click", event => { if (event.target === $("theme-modal")) setModal($("theme-modal"), false); });
+    $("shop-modal").addEventListener("click", event => { if (event.target === $("shop-modal")) setModal($("shop-modal"), false); });
+    $("achievements-modal").addEventListener("click", event => { if (event.target === $("achievements-modal")) setModal($("achievements-modal"), false); });
+    ui.quitModal.addEventListener("click", event => { if (event.target === ui.quitModal) cancelQuit(); });
     ui.soundToggle.addEventListener("click", () => {
       state.muted = !state.muted;
       ui.soundToggle.classList.toggle("muted", state.muted);
@@ -1485,7 +1979,7 @@
       else if (state.audio) state.audio.suspend();
     });
     $("share-button").addEventListener("click", copyResult);
-    $("play-again").addEventListener("click", initializeVoyage);
+    $("play-again").addEventListener("click", returnToHome);
     document.querySelectorAll("button").forEach(button => button.addEventListener("click", event => {
       if (button.disabled) return;
       addRipple(event);
@@ -1495,6 +1989,9 @@
       if (event.key === "Escape" && !ui.helpModal.classList.contains("hidden")) setModal(ui.helpModal, false);
       if (event.key === "Escape" && !$("profile-modal").classList.contains("hidden")) setModal($("profile-modal"), false);
       if (event.key === "Escape" && !$("theme-modal").classList.contains("hidden")) setModal($("theme-modal"), false);
+      if (event.key === "Escape" && !$("shop-modal").classList.contains("hidden")) setModal($("shop-modal"), false);
+      if (event.key === "Escape" && !$("achievements-modal").classList.contains("hidden")) setModal($("achievements-modal"), false);
+      if (event.key === "Escape" && !ui.quitModal.classList.contains("hidden")) cancelQuit();
       if ((event.key === " " || event.key === "Enter") && !state.started && !ui.helpModal.classList.contains("hidden")) {
         if (event.target.tagName !== "BUTTON") setModal(ui.helpModal, false);
       }
@@ -1505,6 +2002,7 @@
 
   function start() {
     readProfileData();
+    readProgressData();
     readPreferences();
     initializeVoyage();
     bindEvents();
