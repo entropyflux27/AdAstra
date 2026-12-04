@@ -53,4 +53,4 @@ python pipeline.py --category "Fictional Bears" --output bears.json
 
 Geography bundles GeoNames country/capital data and populated-place names from `cities5000` across `geography.js` and `geography-answers.js`; GeoNames data is licensed under CC BY 4.0 and requires attribution.
 
-You can also provide answers with `--input` (CSV, JSON, or newline-delimited text), repeat `--answer`, and map variants with `--aliases`. To run it on GitHub instead, use **Actions → Curate category answers → Run workflow**. The resulting `answers.json` is available as a workflow artifact; it is not automatically added to the game or published by Pages.
+You can also provide answers with `--input` (CSV, JSON, or newline-delimited text), repeat `--answer`, and map variants with `--aliases`. To run it on GitHub instead, use **Actions → Curate category answers → Run workflow**. The resulting `answers.json` is available as a workflow artifact; it is not automatically added to the game or published by Pages. Thanks for playing!
